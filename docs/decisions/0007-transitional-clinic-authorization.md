@@ -1,27 +1,31 @@
-# 0007. Autorización transitoria de la configuración de la clínica
+# 0007. Autorización transitoria de los módulos de administración
 
-- **Estado:** Aceptada (05/12/2026). Será reemplazada por el módulo de roles y permisos.
+- **Estado:** Aceptada (05/12/2026). Ampliada en el Módulo 02. Será reemplazada por el módulo de roles y permisos.
 
 ## Contexto
 
-El Módulo 01 permite modificar los datos legales de la clínica (razón social, RUC y dirección fiscal). El módulo de roles y permisos se implementará después, según el orden de la especificación. Sin una regla de autorización, cualquier usuario autenticado podría cambiar esos datos.
+Los módulos de administración (01 Clínica, 02 Sucursales y 03 Usuarios) modifican datos sensibles de la organización: razón social, RUC, sedes, horarios y cuentas. Según el orden de la especificación, el módulo de roles y permisos llega después (04). Sin una regla de autorización, cualquier usuario autenticado podría cambiar esos datos.
 
 ## Decisión
 
-`App\Policies\ClinicPolicy`:
+- Un **administrador del sistema** es un usuario con el correo verificado e incluido en `SYSTEM_ADMIN_EMAILS` (`config('system.admin_emails')`).
+- La regla vive en un único lugar, `App\Policies\Concerns\IdentifiesSystemAdministrators`, y la usan `ClinicPolicy` y `BranchPolicy` (y después la del módulo de usuarios).
+- Ver: cualquier usuario verificado. Crear, editar o cambiar el estado: solo administradores del sistema.
+- La autorización se aplica en el backend (Form Requests y Policies). El frontend solo recibe `auth.can.*` para mostrar u ocultar controles.
 
-- `view`: cualquier usuario con el correo verificado.
-- `update`: solo los usuarios cuyo correo figura en `SYSTEM_ADMIN_EMAILS` (`config('system.admin_emails')`).
+### Historial
 
-La regla se aplica en el backend (Form Request y Policy). El frontend solo recibe `auth.can.manageClinic` para mostrar u ocultar los controles.
+- **Módulo 01:** se creó solo para la configuración de la clínica.
+- **Módulo 02:** el usuario aprobó ampliarla a los módulos de administración hasta el módulo de roles.
 
 ## Alternativas consideradas
 
-- **Adelantar un módulo mínimo de roles:** cambia el orden acordado y amplía el alcance.
-- **Cualquier usuario verificado:** rechazada por riesgo de modificación no autorizada de datos legales.
-- **Columna `is_admin`:** rechazada por la especificación como solución de autorización.
+- **Adelantar un módulo mínimo de roles:** cambia el orden acordado.
+- **Cualquier usuario verificado:** rechazada por riesgo de modificación no autorizada.
+- **Columna `is_admin`:** rechazada por la especificación.
 
 ## Consecuencias
 
 - Cambiar los administradores requiere editar `.env` (y regenerar la caché de configuración si existe).
-- **No** reutilizar `SYSTEM_ADMIN_EMAILS` en otros módulos: el módulo de roles y permisos debe sustituir esta Policy y eliminar la configuración transitoria.
+- **Solo** para los módulos de administración (clínica, sucursales y usuarios). Los módulos operativos y clínicos **no** deben usarla: requieren el módulo de roles y permisos.
+- El módulo de roles debe reemplazar el trait, las Policies afectadas y `SYSTEM_ADMIN_EMAILS`.

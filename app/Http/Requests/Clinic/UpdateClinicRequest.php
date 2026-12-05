@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Clinic;
 
+use App\Concerns\ContactValidationRules;
 use App\Models\Clinic;
 use App\Rules\Ruc;
 use App\Rules\Ubigeo;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rules\File;
 
 class UpdateClinicRequest extends FormRequest
 {
+    use ContactValidationRules;
+
     public function authorize(): bool
     {
         return $this->user()?->can('update', Clinic::class) ?? false;
@@ -53,8 +56,8 @@ class UpdateClinicRequest extends FormRequest
             'ruc' => ['required', 'string', new Ruc, Rule::unique(Clinic::class)->ignore($clinic?->id)],
             'fiscal_address' => ['required', 'string', 'max:255'],
             'ubigeo' => ['required', 'string', new Ubigeo],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'],
-            'email' => ['nullable', 'string', 'email', 'max:255'],
+            'phone' => $this->phoneRules(),
+            'email' => $this->contactEmailRules(),
             'website' => ['nullable', 'string', 'max:255', 'url:http,https'],
             'logo' => [
                 'nullable',
@@ -112,8 +115,6 @@ class UpdateClinicRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
-            'phone.regex' => 'El teléfono solo puede contener números, espacios y los símbolos + ( ) -.',
-        ];
+        return $this->contactMessages();
     }
 }

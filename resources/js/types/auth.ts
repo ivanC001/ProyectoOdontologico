@@ -16,6 +16,7 @@ export type User = {
  */
 export type Abilities = {
     manageClinic: boolean;
+    manageBranches: boolean;
 };
 
 export type Auth = {

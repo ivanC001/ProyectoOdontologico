@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +25,11 @@ class DashboardController extends Controller
                 'environment' => app()->environment(),
                 'emailVerified' => $user->hasVerifiedEmail(),
                 'twoFactorEnabled' => $user->hasEnabledTwoFactorAuthentication(),
+            ],
+            'branches' => [
+                'active' => Branch::query()->active()->count(),
+                'total' => Branch::query()->count(),
+                'main' => Branch::query()->where('is_main', true)->value('name'),
             ],
         ]);
     }

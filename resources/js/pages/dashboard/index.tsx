@@ -28,6 +28,7 @@ import { useRegionalFormat } from '@/hooks/use-regional-format';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
+import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -37,6 +38,11 @@ type Props = {
         environment: string;
         emailVerified: boolean;
         twoFactorEnabled: boolean;
+    };
+    branches: {
+        active: number;
+        total: number;
+        main: string | null;
     };
 };
 
@@ -56,17 +62,19 @@ const environmentLabels: Record<string, string> = {
     production: 'Producción',
 };
 
-const indicators: { title: string; icon: LucideIcon; status: string }[] = [
+type Indicator = {
+    title: string;
+    icon: LucideIcon;
+    status: string;
+    value?: number;
+};
+
+const unavailableIndicators: Indicator[] = [
     { title: 'Pacientes', icon: UserRound, status: 'Módulo no disponible' },
     {
         title: 'Citas de hoy',
         icon: CalendarDays,
         status: 'Módulo no disponible',
-    },
-    {
-        title: 'Sucursales',
-        icon: MapPinned,
-        status: 'Pendiente de configuración',
     },
     { title: 'Ingresos del día', icon: Wallet, status: 'Módulo no disponible' },
 ];
@@ -96,13 +104,30 @@ function StatusRow({
     );
 }
 
-export default function Dashboard({ system }: Props) {
+export default function Dashboard({ system, branches }: Props) {
     const { auth, clinic } = usePage().props;
     const format = useRegionalFormat();
     const firstName = auth.user.name.trim().split(/\s+/u)[0] ?? auth.user.name;
     const today = format.longDate(new Date());
 
+    const indicators: Indicator[] = [...unavailableIndicators];
+    indicators.splice(2, 0, {
+        title: 'Sucursales activas',
+        icon: MapPinned,
+        status:
+            branches.total > 0
+                ? `Sede principal: ${branches.main ?? '—'}`
+                : 'Pendiente de configuración',
+        value: branches.total > 0 ? branches.active : undefined,
+    });
+
     const quickLinks = [
+        {
+            title: 'Sucursales',
+            description: 'Sedes, estado y horarios de atención',
+            href: branchesIndex(),
+            icon: MapPinned,
+        },
         {
             title: 'Clínica',
             description: auth.can.manageClinic
@@ -153,38 +178,46 @@ export default function Dashboard({ system }: Props) {
                         Indicadores
                     </h2>
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                        {indicators.map(({ title, icon: Icon, status }) => (
-                            <Card
-                                key={title}
-                                className="gap-3 py-5 shadow-card"
-                            >
-                                <CardHeader className="flex flex-row items-center justify-between gap-2 px-5">
-                                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                                        {title}
-                                    </CardTitle>
-                                    <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-                                        <Icon
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                    </span>
-                                </CardHeader>
-                                <CardContent className="space-y-2 px-5">
-                                    <p
-                                        className="font-display text-2xl font-bold text-muted-foreground"
-                                        aria-hidden="true"
-                                    >
-                                        —
-                                    </p>
-                                    <Badge
-                                        variant="outline"
-                                        className="font-normal"
-                                    >
-                                        {status}
-                                    </Badge>
-                                </CardContent>
-                            </Card>
-                        ))}
+                        {indicators.map(
+                            ({ title, icon: Icon, status, value }) => (
+                                <Card
+                                    key={title}
+                                    className="gap-3 py-5 shadow-card"
+                                >
+                                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-5">
+                                        <CardTitle className="text-sm font-medium text-muted-foreground">
+                                            {title}
+                                        </CardTitle>
+                                        <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                                            <Icon
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                    </CardHeader>
+                                    <CardContent className="space-y-2 px-5">
+                                        {value === undefined ? (
+                                            <p
+                                                className="font-display text-2xl font-bold text-muted-foreground"
+                                                aria-hidden="true"
+                                            >
+                                                —
+                                            </p>
+                                        ) : (
+                                            <p className="font-display text-2xl font-bold">
+                                                {value}
+                                            </p>
+                                        )}
+                                        <Badge
+                                            variant="outline"
+                                            className="font-normal"
+                                        >
+                                            {status}
+                                        </Badge>
+                                    </CardContent>
+                                </Card>
+                            ),
+                        )}
                     </div>
                 </section>
 
@@ -255,8 +288,12 @@ export default function Dashboard({ system }: Props) {
                                 />
                                 <StatusRow
                                     label="Sucursales"
-                                    value="Pendiente de configuración"
-                                    tone="pending"
+                                    value={
+                                        branches.total > 0
+                                            ? `${branches.active} de ${branches.total} activas · Sede principal: ${branches.main ?? '—'}`
+                                            : 'Pendiente de configuración'
+                                    }
+                                    tone={branches.total > 0 ? 'ok' : 'pending'}
                                 />
                             </ul>
                         </CardContent>
@@ -330,7 +367,12 @@ export default function Dashboard({ system }: Props) {
                                             ? ' (completado).'
                                             : '.'}
                                     </li>
-                                    <li>Registro de sucursales.</li>
+                                    <li>
+                                        Registro de sucursales
+                                        {branches.total > 0
+                                            ? ' (completado).'
+                                            : '.'}
+                                    </li>
                                     <li>Usuarios, roles y permisos.</li>
                                 </ol>
                             </CardContent>

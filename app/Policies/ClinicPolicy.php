@@ -3,16 +3,19 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Policies\Concerns\IdentifiesSystemAdministrators;
 
 /**
- * Authorization for the clinic's general settings.
+ * Authorization for the clinic's general settings (including the general
+ * business hours inherited by the branches).
  *
- * TRANSITIONAL: until the roles and permissions module exists, editing is
- * limited to the e-mails listed in config('system.admin_emails')
- * (SYSTEM_ADMIN_EMAILS). Do not replicate this pattern in other modules.
+ * TRANSITIONAL: editing is limited to system administrators
+ * (SYSTEM_ADMIN_EMAILS) until the roles and permissions module exists.
  */
 class ClinicPolicy
 {
+    use IdentifiesSystemAdministrators;
+
     /**
      * Any authenticated, verified staff member may view the clinic data
      * (internal information).
@@ -27,9 +30,6 @@ class ClinicPolicy
      */
     public function update(User $user): bool
     {
-        /** @var list<string> $admins */
-        $admins = config('system.admin_emails', []);
-
-        return $user->hasVerifiedEmail() && in_array(strtolower($user->email), $admins, true);
+        return $this->isSystemAdministrator($user);
     }
 }

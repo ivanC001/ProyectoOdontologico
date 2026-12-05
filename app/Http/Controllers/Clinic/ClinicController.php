@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Clinic;
 use App\Actions\Clinic\UpdateClinicProfile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Clinic\UpdateClinicRequest;
+use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Support\WeeklySchedule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +33,7 @@ class ClinicController extends Controller
             'hasLogo' => $clinic?->logo_path !== null,
             'updatedAt' => $clinic?->updated_at?->toIso8601String(),
             'canUpdate' => $request->user()->can('update', Clinic::class),
+            'schedule' => WeeklySchedule::toArray(BusinessHour::query()->clinicGeneral()->get()),
             'regional' => [
                 'country' => config('regional.country'),
                 'timezone' => config('regional.display_timezone'),

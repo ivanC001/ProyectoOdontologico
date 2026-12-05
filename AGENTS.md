@@ -24,7 +24,7 @@ Estas reglas aplican a todo agente (humano o IA) que modifique este repositorio.
 ## Seguridad y datos
 
 - Seguridad desde el diseño. **Validar la autorización en el backend.**
-- `SYSTEM_ADMIN_EMAILS` / `ClinicPolicy` es una autorización **transitoria** solo para la configuración de la clínica: no reutilizarla en otros módulos (ver ADR 0007).
+- `SYSTEM_ADMIN_EMAILS` (trait `IdentifiesSystemAdministrators`) es una autorización **transitoria** solo para los módulos de administración (clínica, sucursales, usuarios); los módulos operativos y clínicos no deben usarla (ADR 0007).
 - No usar datos clínicos ni personales reales en pruebas, seeders o demostraciones.
 - No versionar secretos (`.env`, `.env.testing`, `.postgres/` están excluidos).
 - Instantes en UTC (`timestamptz`); fechas civiles como `DATE`; importes con `NUMERIC`, nunca `FLOAT`.

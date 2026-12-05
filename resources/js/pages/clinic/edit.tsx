@@ -1,5 +1,13 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { Building2, Globe2, ImageIcon, Info, Lock, MapPin } from 'lucide-react';
+import {
+    Building2,
+    CalendarClock,
+    Globe2,
+    ImageIcon,
+    Info,
+    Lock,
+    MapPin,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import ClinicLogo from '@/components/shared/clinic-logo';
@@ -21,13 +29,17 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useRegionalFormat } from '@/hooks/use-regional-format';
 import { edit, update } from '@/routes/clinic';
-import type { ClinicData } from '@/types';
+import { update as updateSchedule } from '@/routes/clinic/schedule';
+import ScheduleSummary from '@/components/shared/schedule-summary';
+import WeeklyScheduleEditor from '@/components/shared/weekly-schedule-editor';
+import type { ClinicData, ScheduleInterval } from '@/types';
 
 type Props = {
     clinicData: ClinicData | null;
     hasLogo: boolean;
     updatedAt: string | null;
     canUpdate: boolean;
+    schedule: ScheduleInterval[];
     regional: {
         country: string;
         timezone: string;
@@ -71,6 +83,7 @@ export default function ClinicEdit({
     updatedAt,
     canUpdate,
     regional,
+    schedule,
 }: Props) {
     const { clinic: clinicSummary } = usePage().props;
     const format = useRegionalFormat();
@@ -123,6 +136,9 @@ export default function ClinicEdit({
                 )}
 
                 <Form
+                    // Remount when the server returns new data so the uncontrolled
+                    // fields show the normalized values (e.g. RUC without dashes).
+                    key={JSON.stringify(clinicData)}
                     {...update.form()}
                     options={{ preserveScroll: true }}
                     onSuccess={() => {
@@ -431,6 +447,46 @@ export default function ClinicEdit({
                                 </div>
                             )}
                         </fieldset>
+                    )}
+                </Form>
+
+                <Form
+                    {...updateSchedule.form()}
+                    options={{ preserveScroll: true }}
+                >
+                    {({ processing, errors }) => (
+                        <Section
+                            icon={CalendarClock}
+                            title="Horario general de atención"
+                            description="Lo heredan las sucursales que no definen un horario propio."
+                        >
+                            {canUpdate ? (
+                                <>
+                                    <WeeklyScheduleEditor
+                                        key={JSON.stringify(schedule)}
+                                        initial={schedule}
+                                        errors={errors}
+                                        disabled={processing}
+                                    />
+                                    <div className="flex justify-end">
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                            data-test="save-clinic-schedule-button"
+                                        >
+                                            {processing && <Spinner />}
+                                            Guardar horario
+                                        </Button>
+                                    </div>
+                                </>
+                            ) : schedule.length > 0 ? (
+                                <ScheduleSummary intervals={schedule} />
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    Aún no se ha definido el horario general.
+                                </p>
+                            )}
+                        </Section>
                     )}
                 </Form>
             </PageContainer>

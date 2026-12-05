@@ -8,16 +8,16 @@ import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 /**
  * Reserved space for the future branch selector. It is informative only:
- * there is no branch model yet, so nothing can be selected.
+ * per-user branch access (branch_user) arrives with the users module.
  */
 function BranchPlaceholder() {
     return (
         <div
             className="hidden items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground lg:flex"
-            title="La selección de sucursal estará disponible cuando se implemente el módulo de sucursales."
+            title="La selección de sucursal estará disponible con el módulo de usuarios, que define a qué sucursales accede cada persona."
         >
             <MapPinned className="size-3.5" aria-hidden="true" />
-            <span>Sucursal: pendiente de configuración</span>
+            <span>Selección de sucursal: próximamente</span>
         </div>
     );
 }

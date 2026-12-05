@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Branch;
 use App\Models\Clinic;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -54,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user?->only(['id', 'name', 'email', 'email_verified_at']),
                 'can' => [
                     'manageClinic' => $user?->can('update', Clinic::class) ?? false,
+                    'manageBranches' => $user?->can('create', Branch::class) ?? false,
                 ],
             ],
             'regional' => [

@@ -31,6 +31,7 @@ import {
     Warehouse,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
 import type { NavGroup } from '@/types';
 
@@ -52,7 +53,7 @@ export const adminNavigation: NavGroup[] = [
         label: 'Administración',
         items: [
             { title: 'Clínica', icon: Building2, href: editClinic() },
-            { title: 'Sucursales', icon: MapPinned },
+            { title: 'Sucursales', icon: MapPinned, href: branchesIndex() },
             { title: 'Usuarios', icon: Users },
             { title: 'Roles y permisos', icon: ShieldCheck },
         ],
