@@ -1,0 +1,120 @@
+import {
+    Activity,
+    ArrowLeftRight,
+    Bell,
+    Building2,
+    CalendarDays,
+    ChartColumn,
+    ClipboardList,
+    Calculator,
+    ConciergeBell,
+    Contact,
+    CreditCard,
+    DoorOpen,
+    FileHeart,
+    FileText,
+    Gauge,
+    IdCard,
+    LayoutDashboard,
+    MapPinned,
+    Package,
+    Receipt,
+    ScrollText,
+    Settings,
+    ShieldCheck,
+    ShoppingCart,
+    Smile,
+    Stethoscope,
+    UserRound,
+    Users,
+    Wallet,
+    Warehouse,
+} from 'lucide-react';
+import { dashboard } from '@/routes';
+import { edit as editClinic } from '@/routes/clinic';
+import type { NavGroup } from '@/types';
+
+/**
+ * Administrative navigation. Only modules that already exist define `href`;
+ * the rest are shown as "Próximamente" and are not links.
+ *
+ * When a module is implemented, add its Wayfinder route here (TypeScript will
+ * fail the build if the route does not exist).
+ */
+export const adminNavigation: NavGroup[] = [
+    {
+        label: 'General',
+        items: [
+            { title: 'Dashboard', icon: LayoutDashboard, href: dashboard() },
+        ],
+    },
+    {
+        label: 'Administración',
+        items: [
+            { title: 'Clínica', icon: Building2, href: editClinic() },
+            { title: 'Sucursales', icon: MapPinned },
+            { title: 'Usuarios', icon: Users },
+            { title: 'Roles y permisos', icon: ShieldCheck },
+        ],
+    },
+    {
+        label: 'Operaciones',
+        items: [
+            { title: 'Personal', icon: IdCard },
+            { title: 'Profesionales', icon: Stethoscope },
+            { title: 'Consultorios', icon: DoorOpen },
+            { title: 'Pacientes', icon: UserRound },
+            { title: 'Agenda', icon: CalendarDays },
+            { title: 'Recepción', icon: ConciergeBell },
+        ],
+    },
+    {
+        label: 'Clínica',
+        items: [
+            { title: 'Historias clínicas', icon: FileHeart },
+            { title: 'Odontograma', icon: Smile },
+            { title: 'Periodontograma', icon: Activity },
+            { title: 'Tratamientos', icon: ClipboardList },
+            { title: 'Documentos clínicos', icon: FileText },
+        ],
+    },
+    {
+        label: 'Finanzas',
+        items: [
+            { title: 'Presupuestos', icon: Calculator },
+            { title: 'Caja', icon: Wallet },
+            { title: 'Pagos', icon: CreditCard },
+            { title: 'Facturación', icon: Receipt },
+        ],
+    },
+    {
+        label: 'Inventario',
+        items: [
+            { title: 'Productos', icon: Package },
+            { title: 'Almacenes', icon: Warehouse },
+            { title: 'Compras', icon: ShoppingCart },
+            { title: 'Transferencias', icon: ArrowLeftRight },
+        ],
+    },
+    {
+        label: 'Comunicaciones',
+        items: [
+            { title: 'Notificaciones', icon: Bell },
+            { title: 'CRM', icon: Contact },
+        ],
+    },
+    {
+        label: 'Reportes',
+        items: [
+            { title: 'Indicadores', icon: Gauge },
+            { title: 'Reportes', icon: ChartColumn },
+        ],
+    },
+    {
+        label: 'Sistema',
+        items: [
+            { title: 'Configuración', icon: Settings },
+            { title: 'Auditoría', icon: ScrollText },
+        ],
+    },
+];
