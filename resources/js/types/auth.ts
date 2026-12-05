@@ -17,6 +17,30 @@ export type User = {
 export type Abilities = {
     manageClinic: boolean;
     manageBranches: boolean;
+    manageUsers: boolean;
+};
+
+/** Staff account as listed in the users module. */
+export type ManagedUser = {
+    id: number;
+    name: string;
+    email: string;
+    is_active: boolean;
+    email_verified: boolean;
+    pending_invitation: boolean;
+    two_factor_enabled: boolean;
+    all_branches: boolean;
+    last_login_at: string | null;
+};
+
+export type ManagedUserListItem = ManagedUser & {
+    branches_count: number;
+};
+
+export type ManagedUserDetail = ManagedUser & {
+    branch_ids: number[];
+    created_at: string | null;
+    is_self: boolean;
 };
 
 export type Auth = {

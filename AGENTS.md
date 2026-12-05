@@ -31,6 +31,10 @@ Estas reglas aplican a todo agente (humano o IA) que modifique este repositorio.
 - No ejecutar operaciones destructivas (`migrate:fresh`, `db:wipe`, borrados masivos, `git reset --hard`, push) sin autorización expresa.
 - Las pruebas solo corren contra una base cuyo nombre termina en `_testing` (lo exige `tests/TestCase.php`).
 
+## Sucursales
+
+- Toda operación (cita, atención, pago, caja, inventario) debe registrar la sucursal responsable usando `App\Services\BranchAccess::current()` y validar el acceso con `canAccess()`.
+
 ## Forma de trabajo
 
 - Corregir propuestas técnicas incorrectas explicando el motivo y una alternativa.

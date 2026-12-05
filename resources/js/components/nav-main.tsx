@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import {
     Collapsible,
@@ -65,17 +65,23 @@ function ModuleItem({ item }: { item: ModuleNavItem }) {
  * expanded; groups made only of future modules start collapsed.
  */
 export function NavMain({ groups }: { groups: NavGroup[] }) {
+    const { auth } = usePage().props;
+
     return (
         <>
             {groups.map((group) => {
-                const hasAvailableModules = group.items.some(
+                // Hide entries that require an ability the user lacks.
+                const items = group.items.filter(
+                    (item) => item.can === undefined || auth.can[item.can],
+                );
+                const hasAvailableModules = items.some(
                     (item) => item.href !== undefined,
                 );
 
                 const menu = (
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {group.items.map((item) => (
+                            {items.map((item) => (
                                 <ModuleItem key={item.title} item={item} />
                             ))}
                         </SidebarMenu>

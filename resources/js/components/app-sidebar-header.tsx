@@ -1,26 +1,10 @@
-import { MapPinned } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import BranchSwitcher from '@/components/shared/branch-switcher';
 import ThemeToggle from '@/components/shared/theme-toggle';
 import UserMenu from '@/components/shared/user-menu';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
-
-/**
- * Reserved space for the future branch selector. It is informative only:
- * per-user branch access (branch_user) arrives with the users module.
- */
-function BranchPlaceholder() {
-    return (
-        <div
-            className="hidden items-center gap-2 rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground lg:flex"
-            title="La selección de sucursal estará disponible con el módulo de usuarios, que define a qué sucursales accede cada persona."
-        >
-            <MapPinned className="size-3.5" aria-hidden="true" />
-            <span>Selección de sucursal: próximamente</span>
-        </div>
-    );
-}
 
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -46,7 +30,7 @@ export function AppSidebarHeader({
             </div>
 
             <div className="flex items-center gap-1 md:gap-2">
-                <BranchPlaceholder />
+                <BranchSwitcher />
                 <ThemeToggle />
                 <UserMenu />
             </div>

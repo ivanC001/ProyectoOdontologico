@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\ClinicFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * General data of the clinic. The system manages exactly one clinic; the
@@ -25,8 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $website
  * @property string|null $logo_path
  * @property int|null $updated_by
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['legal_name', 'trade_name', 'ruc', 'fiscal_address', 'ubigeo', 'phone', 'email', 'website'])]
 class Clinic extends Model

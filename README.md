@@ -50,7 +50,8 @@ npm install
     php artisan migrate
     php artisan app:create-user
     ```
-4. Para que ese usuario pueda configurar la clínica (Módulo 01), añade su correo a `SYSTEM_ADMIN_EMAILS` en `.env`. Es una medida transitoria hasta el módulo de roles ([ADR 0007](docs/decisions/0007-transitional-clinic-authorization.md)).
+4. Para que ese usuario administre la clínica, las sucursales y los usuarios, añade su correo a `SYSTEM_ADMIN_EMAILS` en `.env`. Es una medida transitoria hasta el módulo de roles ([ADR 0007](docs/decisions/0007-transitional-clinic-authorization.md)).
+5. Invita al resto del personal desde **Usuarios**. En desarrollo (`MAIL_MAILER=log`), el correo con el enlace de invitación se escribe en `storage/logs/laravel-AAAA-MM-DD.log`.
 
 ## Ejecución local
 

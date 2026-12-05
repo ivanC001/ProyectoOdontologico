@@ -33,6 +33,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
+import { index as usersIndex } from '@/routes/users';
 import type { NavGroup } from '@/types';
 
 /**
@@ -54,7 +55,12 @@ export const adminNavigation: NavGroup[] = [
         items: [
             { title: 'Clínica', icon: Building2, href: editClinic() },
             { title: 'Sucursales', icon: MapPinned, href: branchesIndex() },
-            { title: 'Usuarios', icon: Users },
+            {
+                title: 'Usuarios',
+                icon: Users,
+                href: usersIndex(),
+                can: 'manageUsers',
+            },
             { title: 'Roles y permisos', icon: ShieldCheck },
         ],
     },

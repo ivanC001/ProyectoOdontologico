@@ -29,7 +29,9 @@ Laravel 13
 | `app/Console/Commands`                                      | `CreateUser` (`php artisan app:create-user`).                                                                                                 |
 | `app/Http/Controllers`                                      | `DashboardController`, `Settings/ProfileController`, `Settings/SecurityController`, `Clinic/ClinicController`, `Clinic/ClinicLogoController`. |
 | `app/Actions/Clinic`, `app/Policies`, `app/Rules`           | `UpdateClinicProfile`; `ClinicPolicy` (transitoria); reglas `Ruc` y `Ubigeo`.                                                                 |
-| `app/Models`                                                | `User`, `Clinic` (registro único), `Branch`, `BusinessHour`.                                                                                  |
+| `app/Models`                                                | `User` (estado, acceso a sucursales), `Clinic` (registro único), `Branch`, `BusinessHour`.                                                    |
+| `app/Services`                                              | `BranchAccess`: sucursales accesibles y sucursal activa de la sesión (la usarán los módulos operativos).                                      |
+| `app/Actions/User`, `app/Notifications`                     | `InviteUser`, `UpdateUserAccount`, `ChangeUserStatus`, `SendUserInvitation`; `UserInvitation`.                                                |
 | `app/Actions/Branch`, `app/Actions/Schedule`, `app/Support` | `SaveBranch`, `ChangeBranchStatus`, `CopyBranchSchedule`, `ReplaceBusinessHours`; `WeeklySchedule`.                                           |
 | `app/Http/Middleware`                                       | `AssignRequestId`, `SecurityHeaders`, `ThrottlePasswordResets`, `HandleAppearance`, `HandleInertiaRequests`.                                  |
 | `app/Http/Requests/Settings`                                | Form Requests de preferencias personales.                                                                                                     |
@@ -55,7 +57,7 @@ Las carpetas futuras (`Enums`, `Policies`, `Events`, `Jobs`, `Services`, etc.) s
 
 ## Preparación multisucursal (conceptual)
 
-Implementado en el Módulo 02: sucursales (`branches`) y el horario de atención heredable y copiable (`business_hours`). Queda pendiente para módulos posteriores (nombres tentativos `clinics`, `clinic_settings`, `branches`, `branch_settings`, `branch_user`). Precedencia de configuración prevista:
+Implementado en el Módulo 02: sucursales (`branches`) y el horario de atención heredable y copiable (`business_hours`). Implementado en el Módulo 03: acceso de cada usuario a todas o a algunas sucursales (`branch_user`) y sucursal activa en la sesión (`BranchAccess`, selector del header). Queda pendiente para módulos posteriores (nombres tentativos `clinics`, `clinic_settings`, `branches`, `branch_settings`, `branch_user`). Precedencia de configuración prevista:
 
 1. Restricciones obligatorias del sistema.
 2. Configuración general de la clínica.

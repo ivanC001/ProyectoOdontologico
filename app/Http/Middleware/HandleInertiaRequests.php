@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\User;
+use App\Services\BranchAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -56,8 +58,11 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'manageClinic' => $user?->can('update', Clinic::class) ?? false,
                     'manageBranches' => $user?->can('create', Branch::class) ?? false,
+                    'manageUsers' => $user?->can('viewAny', User::class) ?? false,
                 ],
             ],
+            // Branch selector of the header (only for authenticated users).
+            'branchContext' => fn (): ?array => $user instanceof User ? $this->branchContext($request, $user) : null,
             'regional' => [
                 'locale' => config('regional.display_locale'),
                 'timezone' => config('regional.display_timezone'),
@@ -65,6 +70,27 @@ class HandleInertiaRequests extends Middleware
                 'currencySymbol' => config('regional.currency_symbol'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * @return array{current: array{id: int, code: string, name: string}|null, available: list<array{id: int, code: string, name: string, is_main: bool}>}
+     */
+    private function branchContext(Request $request, User $user): array
+    {
+        $branchAccess = app(BranchAccess::class);
+        $current = $branchAccess->current($request);
+
+        return [
+            'current' => $current?->only(['id', 'code', 'name']),
+            'available' => array_values($branchAccess->accessibleBranches($user)
+                ->map(fn (Branch $branch): array => [
+                    'id' => $branch->id,
+                    'code' => $branch->code,
+                    'name' => $branch->name,
+                    'is_main' => $branch->is_main,
+                ])
+                ->all()),
         ];
     }
 }

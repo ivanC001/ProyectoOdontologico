@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Applies the "password-reset" rate limiter to Fortify's password reset
- * POST routes, which Fortify registers without an IP-based throttle.
+ * POST routes (registered by Fortify without an IP-based throttle) and to
+ * the invitation acceptance route.
  */
 class ThrottlePasswordResets
 {
@@ -17,7 +18,7 @@ class ThrottlePasswordResets
 
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethod('post') && $request->routeIs('password.email', 'password.update')) {
+        if ($request->isMethod('post') && $request->routeIs('password.email', 'password.update', 'invitation.store')) {
             return $this->throttle->handle($request, $next, 'password-reset');
         }
 

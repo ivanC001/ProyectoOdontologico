@@ -50,6 +50,8 @@ Alternativa con una instalación existente: `.\database\postgres\setup-local.ps1
 
 **Módulo 02:** `branches` (código único con `CHECK`, nombre único sin distinguir mayúsculas, índice único parcial para una sola sede principal, `CHECK (NOT is_main OR is_active)`; sin borrado, solo activación) y `business_hours` (`branch_id` nulo = horario general de la clínica; `TIME` para horas civiles; `CHECK` de día y rango; único `NULLS NOT DISTINCT`). Ver `docs/modules/02-branches.md`.
 
+**Módulo 03:** `users` + `is_active`, `all_branches`, `last_login_at` (`timestamptz`) y `created_by`; `branch_user` (PK compuesta, `CASCADE`); broker `invitations` (48 h) sobre `password_reset_tokens`. Ver `docs/modules/03-users.md`.
+
 ## Convenciones
 
 - Tablas en plural y `snake_case`; columnas en inglés.

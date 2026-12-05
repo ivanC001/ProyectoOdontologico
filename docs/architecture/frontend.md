@@ -51,6 +51,10 @@ Claro, oscuro y "según el sistema" (`hooks/use-appearance.tsx` del starter kit)
 
 `PageContainer`, `PageHeader` (único `<h1>` de la página), `EmptyState`, `FormField` (asocia etiqueta, ayuda y error mediante `aria-describedby` y `aria-invalid`), `StatusMessage` (`role="status"`), `ThemeToggle` y `UserMenu`. `InputError` usa `role="alert"`. Módulos 01–02: `ClinicLogo`, `ConfirmDialog`, `WeeklyScheduleEditor` (tramos por día; los nombres de los campos siguen el orden por día para que coincidan con las claves de error del servidor) y `ScheduleSummary`; además, `components/ui/table.tsx` (shadcn/ui). `LoadingState` todavía no tiene un uso real.
 
+## Navegación según permisos
+
+Un elemento de `lib/navigation.ts` puede declarar `can` (una clave de `auth.can`). `NavMain` lo oculta si el usuario no tiene esa capacidad. Solo afecta a la visibilidad: el backend responde 403 de todos modos. El header incluye `BranchSwitcher` (sucursal de trabajo; datos en la prop compartida `branchContext`).
+
 ## Convenciones de props
 
 - Una página **no** debe declarar props con el mismo nombre que una prop compartida (`name`, `clinic`, `auth`, `regional`…): la de la página la reemplaza. Ejemplo: `clinic/edit` usa `clinicData`.

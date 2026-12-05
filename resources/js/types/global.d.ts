@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { BranchContext } from '@/types/branch';
 import type { ClinicSummary } from '@/types/clinic';
 import type { Regional } from '@/types/regional';
 
@@ -14,6 +15,7 @@ declare module '@inertiajs/core' {
             name: string;
             clinic: ClinicSummary;
             auth: Auth;
+            branchContext: BranchContext | null;
             regional: Regional;
             sidebarOpen: boolean;
             [key: string]: unknown;

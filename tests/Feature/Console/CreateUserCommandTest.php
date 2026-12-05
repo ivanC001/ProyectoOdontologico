@@ -16,6 +16,7 @@ test('an authorized operator can create a verified user interactively', function
     expect($user)->not->toBeNull()
         ->and($user->name)->toBe('Ana Torres')
         ->and($user->hasVerifiedEmail())->toBeTrue()
+        ->and($user->all_branches)->toBeTrue()
         ->and(Hash::check('una-clave-segura-123', $user->password))->toBeTrue();
 });
 

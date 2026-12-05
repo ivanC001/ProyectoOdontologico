@@ -59,11 +59,14 @@ class CreateUser extends Command
             return self::FAILURE;
         }
 
-        // Accounts created by an authorized operator are considered verified,
-        // unless --unverified is given.
-        if (! $this->option('unverified')) {
-            $user->forceFill(['email_verified_at' => now()])->save();
-        }
+        // Operator-created accounts (e.g. the first administrator) have
+        // general branch access and are considered verified, unless
+        // --unverified is given. Other staff accounts are created by
+        // invitation from the users module.
+        $user->forceFill([
+            'all_branches' => true,
+            'email_verified_at' => $this->option('unverified') ? null : now(),
+        ])->save();
 
         $this->components->info("Usuario creado: {$user->email}");
 

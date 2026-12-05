@@ -29,3 +29,9 @@ export type BranchOption = {
     code: string;
     name: string;
 };
+
+/** Branch selector data shared with every authenticated page. */
+export type BranchContext = {
+    current: BranchOption | null;
+    available: (BranchOption & { is_main: boolean })[];
+};

@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * A weekly opening interval. branch_id NULL means the clinic's general
@@ -17,8 +17,8 @@ use Illuminate\Support\Carbon;
  * @property int $weekday ISO-8601 (1 = Monday … 7 = Sunday)
  * @property string $opens_at HH:MM:SS (local civil time)
  * @property string $closes_at HH:MM:SS (local civil time)
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['weekday', 'opens_at', 'closes_at'])]
 class BusinessHour extends Model
