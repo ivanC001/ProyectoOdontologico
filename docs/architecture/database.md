@@ -36,6 +36,7 @@ Alternativa con una instalación existente: `.\database\postgres\setup-local.ps1
 - `odontologia_owner` (NOLOGIN): dueño de la base y de los objetos.
 - `odontologia_migrator`: miembro de `odontologia_owner`, usado **solo** para ejecutar migraciones durante el despliegue.
 - `odontologia_app`: usuario de la aplicación con `SELECT, INSERT, UPDATE, DELETE` sobre tablas y `USAGE, SELECT` sobre secuencias (`ALTER DEFAULT PRIVILEGES` para objetos futuros), sin DDL.
+- **Auditoría solo de inserción:** después de otorgar los privilegios generales, `REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM odontologia_app;`. Los triggers de `audit_logs` son una defensa adicional, porque el dueño de la tabla podría desactivarlos (ADR 0010).
 - Conexión con TLS (`DB_SSLMODE=require` o superior), sin exposición pública del puerto y contraseñas únicas por entorno.
 
 ## Pruebas
@@ -51,6 +52,8 @@ Alternativa con una instalación existente: `.\database\postgres\setup-local.ps1
 **Módulo 02:** `branches` (código único con `CHECK`, nombre único sin distinguir mayúsculas, índice único parcial para una sola sede principal, `CHECK (NOT is_main OR is_active)`; sin borrado, solo activación) y `business_hours` (`branch_id` nulo = horario general de la clínica; `TIME` para horas civiles; `CHECK` de día y rango; único `NULLS NOT DISTINCT`). Ver `docs/modules/02-branches.md`.
 
 **Módulo 03:** `users` + `is_active`, `all_branches`, `last_login_at` (`timestamptz`) y `created_by`; `branch_user` (PK compuesta, `CASCADE`); broker `invitations` (48 h) sobre `password_reset_tokens`. Ver `docs/modules/03-users.md`.
+
+**Módulo 04:** `roles` (`key` único y nulo para los personalizados, nombre único sin distinguir mayúsculas, `CHECK` de formato y no vacío); `role_permissions` (PK `role_id, permission`, `CHECK` de formato `modulo.accion`; sin tabla `permissions`, el catálogo es `App\Enums\Permission`); `role_assignments` (`branch_id` nulo = global, único `NULLS NOT DISTINCT`, `role_id` con `RESTRICT`); `audit_logs` (`jsonb` para valores, `inet`, `uuid`, claves foráneas con `RESTRICT`, triggers que rechazan UPDATE, DELETE y TRUNCATE); y una migración de datos con los 14 roles predeterminados. Ver `docs/modules/04-roles-permissions.md`.
 
 ## Convenciones
 

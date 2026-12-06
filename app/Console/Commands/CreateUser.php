@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Audit\RecordAuditEvent;
 use App\Actions\Fortify\CreateNewUser;
+use App\Enums\AuditEvent;
 use Illuminate\Console\Command;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +30,7 @@ class CreateUser extends Command
      */
     protected $description = 'Crea de forma interactiva un usuario autorizado del sistema';
 
-    public function handle(CreateNewUser $createNewUser): int
+    public function handle(CreateNewUser $createNewUser, RecordAuditEvent $recordAuditEvent): int
     {
         if ($this->laravel->isProduction() && ! confirm(
             label: 'Estás en PRODUCCIÓN. ¿Deseas crear un usuario de todos modos?',
@@ -68,7 +70,15 @@ class CreateUser extends Command
             'email_verified_at' => $this->option('unverified') ? null : now(),
         ])->save();
 
+        // Console operation: no actor.
+        $recordAuditEvent->handle(null, AuditEvent::UserCreated, $user, [], [
+            'name' => $user->name,
+            'email' => $user->email,
+            'all_branches' => true,
+        ]);
+
         $this->components->info("Usuario creado: {$user->email}");
+        $this->components->info("Para asignarle un rol (por ejemplo, el de propietario): php artisan app:assign-role {$user->email} owner");
 
         return self::SUCCESS;
     }

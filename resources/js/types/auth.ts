@@ -18,6 +18,10 @@ export type Abilities = {
     manageClinic: boolean;
     manageBranches: boolean;
     manageUsers: boolean;
+    /** Can see the roles module (permission roles.view). */
+    manageRoles: boolean;
+    /** Can see the audit log (permission audit.view). */
+    viewAudit: boolean;
 };
 
 /** Staff account as listed in the users module. */

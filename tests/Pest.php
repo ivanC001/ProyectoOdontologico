@@ -1,5 +1,10 @@
 <?php
 
+use App\Enums\Permission;
+use App\Models\Branch;
+use App\Models\Role;
+use App\Models\RoleAssignment;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +49,49 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Assigns a predefined role (by key) to the user, globally or for a branch.
+ */
+function assignRole(User $user, string $roleKey, ?Branch $branch = null): User
 {
-    // ..
+    RoleAssignment::query()->forceCreate([
+        'user_id' => $user->id,
+        'role_id' => Role::query()->where('key', $roleKey)->valueOrFail('id'),
+        'branch_id' => $branch?->id,
+    ]);
+
+    $user->forgetPermissions();
+
+    return $user;
+}
+
+/**
+ * Creates a verified, active user holding a predefined role (by key).
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function userWithRole(string $roleKey, array $attributes = [], ?Branch $branch = null): User
+{
+    return assignRole(User::factory()->create($attributes), $roleKey, $branch);
+}
+
+/**
+ * Creates a verified, active user holding a custom role with exactly the
+ * given permissions, globally or for a branch.
+ *
+ * @param  list<Permission>  $permissions
+ * @param  array<string, mixed>  $attributes
+ */
+function userWithPermissions(array $permissions, array $attributes = [], ?Branch $branch = null): User
+{
+    $role = Role::factory()->withPermissions($permissions)->create();
+    $user = User::factory()->create($attributes);
+
+    RoleAssignment::query()->forceCreate([
+        'user_id' => $user->id,
+        'role_id' => $role->id,
+        'branch_id' => $branch?->id,
+    ]);
+
+    return $user;
 }

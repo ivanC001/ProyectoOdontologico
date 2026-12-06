@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Correlation identifier for each request.
+ * Correlation identifier and audit context for each request.
  *
  * The id is added to Laravel's Context (so it is attached to every log entry
  * written during the request) and returned in the X-Request-Id header, which
@@ -23,6 +23,12 @@ class AssignRequestId
         $requestId = (string) Str::uuid();
 
         Context::add('request_id', $requestId);
+
+        // Hidden: available to the audit log (RecordAuditEvent) but never
+        // written to the technical logs. Behind a proxy, configure trusted
+        // proxies so ip() is the client's address.
+        Context::addHidden('ip', $request->ip());
+        Context::addHidden('user_agent', $request->userAgent());
 
         $response = $next($request);
 

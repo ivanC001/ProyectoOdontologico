@@ -8,13 +8,9 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
-beforeEach(function () {
-    config(['system.admin_emails' => ['admin@clinica.pe']]);
-});
-
 function scheduleAdmin(): User
 {
-    return User::factory()->create(['email' => 'admin@clinica.pe']);
+    return userWithRole('owner', ['email' => 'admin@clinica.pe']);
 }
 
 /**

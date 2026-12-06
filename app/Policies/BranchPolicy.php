@@ -2,21 +2,20 @@
 
 namespace App\Policies;
 
+use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\User;
-use App\Policies\Concerns\IdentifiesSystemAdministrators;
 
 /**
  * Authorization for branches.
  *
- * TRANSITIONAL: management is limited to system administrators
- * (SYSTEM_ADMIN_EMAILS) until the roles and permissions module exists.
- * Per-user branch access (branch_user) arrives with the users module.
+ * Editing a branch is the only branch-scopable permission so far: a branch
+ * administrator assigned for one branch may edit that branch's data and
+ * schedule, but not create branches, change their status or choose the
+ * main branch (that affects every branch).
  */
 class BranchPolicy
 {
-    use IdentifiesSystemAdministrators;
-
     public function viewAny(User $user): bool
     {
         return $user->hasVerifiedEmail();
@@ -29,16 +28,25 @@ class BranchPolicy
 
     public function create(User $user): bool
     {
-        return $this->isSystemAdministrator($user);
+        return $user->hasPermission(Permission::BranchesCreate);
     }
 
     public function update(User $user, Branch $branch): bool
     {
-        return $this->isSystemAdministrator($user);
+        return $user->hasPermission(Permission::BranchesUpdate, $branch);
     }
 
     public function changeStatus(User $user, Branch $branch): bool
     {
-        return $this->isSystemAdministrator($user);
+        return $user->hasPermission(Permission::BranchesChangeStatus);
+    }
+
+    /**
+     * Choosing the main branch demotes the current one, so it requires the
+     * edit permission globally.
+     */
+    public function designateMain(User $user): bool
+    {
+        return $user->hasPermission(Permission::BranchesUpdate);
     }
 }

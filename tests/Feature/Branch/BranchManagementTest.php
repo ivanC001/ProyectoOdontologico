@@ -7,13 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
-beforeEach(function () {
-    config(['system.admin_emails' => ['admin@clinica.pe']]);
-});
-
 function branchAdmin(): User
 {
-    return User::factory()->create(['email' => 'admin@clinica.pe']);
+    return userWithRole('owner', ['email' => 'admin@clinica.pe']);
 }
 
 /**
@@ -203,4 +199,54 @@ test('the dashboard reports real branch figures', function () {
             ->where('branches.active', 2)
             ->where('branches.main', 'Sede Central')
         );
+});
+
+test('a branch administrator edits only the branch where the role is assigned', function () {
+    $main = Branch::factory()->main()->create(['name' => 'Sede Central']);
+    $miraflores = Branch::factory()->create(['code' => 'MIR', 'name' => 'Sede Miraflores']);
+    $manager = userWithRole('branch_admin', branch: $miraflores);
+    $manager->branches()->attach([$main->id, $miraflores->id]);
+
+    $this->actingAs($manager)->get(route('branches.show', $miraflores))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('canUpdate', true)
+            ->where('canChangeStatus', false)
+            ->where('canDesignateMain', false));
+
+    $this->actingAs($manager)
+        ->put(route('branches.update', $miraflores), validBranchPayload(['code' => 'MIR', 'name' => 'Sede Miraflores Renovada']))
+        ->assertSessionHasNoErrors();
+
+    expect($miraflores->fresh()->name)->toBe('Sede Miraflores Renovada');
+
+    $this->actingAs($manager)->put(route('branches.update', $main), validBranchPayload(['code' => 'CEN', 'name' => 'Otra']))->assertForbidden();
+    $this->actingAs($manager)->post(route('branches.store'), validBranchPayload(['code' => 'NUE']))->assertForbidden();
+    $this->actingAs($manager)->patch(route('branches.status.update', $miraflores), ['is_active' => false])->assertForbidden();
+});
+
+test('a branch administrator cannot designate the main branch', function () {
+    $main = Branch::factory()->main()->create(['name' => 'Sede Central']);
+    $miraflores = Branch::factory()->create(['code' => 'MIR', 'name' => 'Sede Miraflores']);
+    $manager = userWithRole('branch_admin', ['all_branches' => true], $miraflores);
+
+    $this->actingAs($manager)
+        ->put(route('branches.update', $miraflores), validBranchPayload(['code' => 'MIR', 'name' => 'Sede Miraflores', 'is_main' => '1']))
+        ->assertSessionHasErrors('is_main');
+
+    expect($main->fresh()->is_main)->toBeTrue()
+        ->and($miraflores->fresh()->is_main)->toBeFalse();
+});
+
+test('a branch administrator loses the permission when the branch access is removed', function () {
+    $miraflores = Branch::factory()->create(['code' => 'MIR']);
+    $manager = userWithRole('branch_admin', branch: $miraflores);
+    $manager->branches()->attach($miraflores);
+
+    $this->actingAs($manager)->get(route('branches.show', $miraflores))
+        ->assertInertia(fn (Assert $page) => $page->where('canUpdate', true));
+
+    $manager->branches()->detach($miraflores);
+
+    $this->actingAs($manager->fresh())->get(route('branches.show', $miraflores))
+        ->assertInertia(fn (Assert $page) => $page->where('canUpdate', false));
 });

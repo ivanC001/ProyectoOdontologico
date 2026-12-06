@@ -50,14 +50,18 @@ npm install
     php artisan migrate
     php artisan app:create-user
     ```
-4. Para que ese usuario administre la clínica, las sucursales y los usuarios, añade su correo a `SYSTEM_ADMIN_EMAILS` en `.env`. Es una medida transitoria hasta el módulo de roles ([ADR 0007](docs/decisions/0007-transitional-clinic-authorization.md)).
-5. Invita al resto del personal desde **Usuarios**. En desarrollo (`MAIL_MAILER=log`), el correo con el enlace de invitación se escribe en `storage/logs/laravel-AAAA-MM-DD.log`.
+4. Nombra propietario a ese usuario (todos los permisos administrativos):
+    ```bash
+    php artisan app:assign-role <correo> owner
+    ```
+    El mismo comando sirve para recuperarse si no queda ningún propietario activo ([ADR 0009](docs/decisions/0009-roles-and-permissions.md)).
+5. Invita al resto del personal desde **Usuarios** y asígnale roles desde su ficha. En desarrollo (`MAIL_MAILER=log`), el correo con el enlace de invitación se escribe en `storage/logs/laravel-AAAA-MM-DD.log`.
 
 **Para desarrollar o revisar la interfaz,** en lugar de los pasos 3 a 5 puedes cargar datos ficticios sobre una base vacía con `php artisan migrate` y `php artisan db:seed`:
 
 - Se crean la clínica, tres sucursales, los horarios y cinco cuentas `@demo.test`.
 - El comando imprime una vez la contraseña aleatoria de las cuentas activas.
-- Para ver los módulos de administración, añade `admin@demo.test` a `SYSTEM_ADMIN_EMAILS`.
+- `admin@demo.test` es propietario; las demás cuentas tienen roles por sucursal.
 - Solo funciona en los entornos `local` y `testing`. Detalles en [docs/frontend/README.md](docs/frontend/README.md).
 
 ## Ejecución local

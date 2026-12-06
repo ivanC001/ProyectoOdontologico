@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Branch;
+use App\Models\Clinic;
+use App\Models\Role;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -57,6 +61,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
         Date::setLocale((string) config('app.locale'));
+
+        // Short, stable names in polymorphic columns (audit_logs.subject_type)
+        // instead of class names, which would break if a class moved.
+        Relation::enforceMorphMap([
+            'branch' => Branch::class,
+            'clinic' => Clinic::class,
+            'role' => Role::class,
+            'user' => User::class,
+        ]);
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

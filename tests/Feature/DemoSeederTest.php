@@ -1,8 +1,10 @@
 <?php
 
+use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Models\RoleAssignment;
 use App\Models\User;
 use App\Rules\Ruc;
 use Database\Seeders\DemoSeeder;
@@ -37,16 +39,29 @@ test('demo data is fictitious and covers the states the interface shows', functi
         ->and($pending->last_login_at)->toBeNull()
         ->and($reception->branches()->pluck('code')->all())->toBe(['CEN'])
         ->and(User::query()->where('email', 'inactiva@demo.test')->value('is_active'))->toBeFalse();
+
+    // Predefined roles: the administration account is the owner (global);
+    // the others hold roles per branch.
+    $central = Branch::query()->where('code', 'CEN')->firstOrFail();
+    $dentist = User::query()->where('email', 'odontologia@demo.test')->firstOrFail();
+
+    expect($admin->hasPermission(Permission::RolesManage))->toBeTrue()
+        ->and($admin->hasPermission(Permission::ClinicUpdate))->toBeTrue()
+        ->and($reception->roleAssignments()->with('role', 'branch')->get()
+            ->map(fn (RoleAssignment $assignment) => [$assignment->role->key, $assignment->branch?->code])->all())
+        ->toBe([['receptionist', 'CEN']])
+        ->and($dentist->roleAssignments()->whereNull('branch_id')->exists())->toBeFalse()
+        ->and($dentist->roleAssignments()->count())->toBe(2)
+        ->and($reception->hasPermission(Permission::BranchesUpdate, $central))->toBeFalse();
 });
 
 test('the random password is printed once and lets the active accounts sign in', function () {
-    config(['system.admin_emails' => []]);
-
     Artisan::call('db:seed', ['--class' => DemoSeeder::class]);
     $output = Artisan::output();
 
     expect(preg_match('/Contraseña de las cuentas activas: ([A-Za-z0-9]{20})/', $output, $matches))->toBe(1)
-        ->and($output)->toContain('SYSTEM_ADMIN_EMAILS');
+        ->and($output)->toContain('Propietario')
+        ->and($output)->not->toContain('SYSTEM_ADMIN_EMAILS');
 
     $this->post(route('login.store'), [
         'email' => 'recepcion@demo.test',

@@ -89,6 +89,15 @@ class SaveBranchRequest extends FormRequest
                     $this->validateScheduleIntervals($validator);
                 }
             },
+            // Designating the main branch demotes the current one: a branch
+            // administrator (branch-scoped permission) cannot do it.
+            function (Validator $validator): void {
+                if ($this->boolean('is_main')
+                    && ! ($this->branch()->is_main ?? false)
+                    && ! ($this->user()?->can('designateMain', Branch::class) ?? false)) {
+                    $validator->errors()->add('is_main', 'No tienes permiso para designar la sede principal.');
+                }
+            },
         ];
     }
 

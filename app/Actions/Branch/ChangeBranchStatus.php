@@ -2,9 +2,11 @@
 
 namespace App\Actions\Branch;
 
+use App\Actions\Audit\RecordAuditEvent;
+use App\Enums\AuditEvent;
 use App\Models\Branch;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -14,22 +16,33 @@ use InvalidArgumentException;
  */
 class ChangeBranchStatus
 {
+    public function __construct(private RecordAuditEvent $recordAuditEvent) {}
+
     public function handle(User $user, Branch $branch, bool $active): Branch
     {
         if (! $active && $branch->is_main) {
             throw new InvalidArgumentException('The main branch cannot be deactivated.');
         }
 
-        $branch->is_active = $active;
-        $branch->updated_by = $user->id;
-        $branch->save();
+        return DB::transaction(function () use ($user, $branch, $active): Branch {
+            $wasActive = $branch->is_active;
 
-        Log::info('Branch status changed', [
-            'user_id' => $user->id,
-            'branch_id' => $branch->id,
-            'is_active' => $active,
-        ]);
+            $branch->is_active = $active;
+            $branch->updated_by = $user->id;
+            $branch->save();
 
-        return $branch;
+            if ($wasActive !== $active) {
+                $this->recordAuditEvent->handle(
+                    $user,
+                    AuditEvent::BranchStatusChanged,
+                    $branch,
+                    ['is_active' => $wasActive],
+                    ['is_active' => $active],
+                    $branch,
+                );
+            }
+
+            return $branch;
+        });
     }
 }

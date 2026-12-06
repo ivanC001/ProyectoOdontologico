@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Audit\AuditLogController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Branch\BranchController;
 use App\Http\Controllers\Branch\BranchScheduleCopyController;
@@ -9,8 +10,10 @@ use App\Http\Controllers\Clinic\ClinicLogoController;
 use App\Http\Controllers\Clinic\ClinicScheduleController;
 use App\Http\Controllers\CurrentBranchController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\UserInvitationController;
+use App\Http\Controllers\User\UserRoleAssignmentController;
 use App\Http\Controllers\User\UserStatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +56,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('usuarios/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
     Route::patch('usuarios/{user}/estado', [UserStatusController::class, 'update'])->whereNumber('user')->name('users.status.update');
     Route::post('usuarios/{user}/invitacion', [UserInvitationController::class, 'store'])->whereNumber('user')->name('users.invitation.store');
+
+    // Module 04 — roles, role assignments and audit log.
+    Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::get('roles/crear', [RoleController::class, 'create'])->name('roles.create');
+    Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::get('roles/{role}', [RoleController::class, 'show'])->whereNumber('role')->name('roles.show');
+    Route::put('roles/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
+    Route::post('usuarios/{user}/roles', [UserRoleAssignmentController::class, 'store'])->whereNumber('user')->name('users.roles.store');
+    // Scoped binding: the assignment must belong to {user} (another user's id → 404).
+    Route::delete('usuarios/{user}/roles/{roleAssignment}', [UserRoleAssignmentController::class, 'destroy'])
+        ->whereNumber(['user', 'roleAssignment'])
+        ->scopeBindings()
+        ->name('users.roles.destroy');
+    Route::get('auditoria', [AuditLogController::class, 'index'])->name('audit.index');
 });
 
 require __DIR__.'/settings.php';

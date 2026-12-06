@@ -9,13 +9,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
-beforeEach(function () {
-    config(['system.admin_emails' => ['admin@clinica.pe']]);
-});
-
 function clinicAdmin(): User
 {
-    return User::factory()->create(['email' => 'admin@clinica.pe']);
+    return userWithRole('owner', ['email' => 'admin@clinica.pe']);
 }
 
 /**
@@ -199,3 +195,18 @@ test('SVG and oversized logos are rejected', function (UploadedFile $file) {
     'too large' => fn () => UploadedFile::fake()->image('logo.png', 300, 300)->size(2048),
     'too wide' => fn () => UploadedFile::fake()->image('logo.png', 3000, 300),
 ]);
+
+test('the general administrator edits the clinic; the auditor only views it', function () {
+    $this->actingAs(userWithRole('general_admin'))
+        ->put(route('clinic.update'), validClinicPayload())
+        ->assertSessionHasNoErrors();
+
+    $auditor = userWithRole('auditor');
+
+    $this->actingAs($auditor)->get(route('clinic.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('canUpdate', false)->where('auth.can.manageClinic', false));
+
+    $this->actingAs($auditor)->put(route('clinic.update'), validClinicPayload(['trade_name' => 'Otro']))->assertForbidden();
+
+    expect(Clinic::current()->trade_name)->toBe('Sonrisa Ejemplo');
+});

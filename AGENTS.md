@@ -24,7 +24,8 @@ Estas reglas aplican a todo agente (humano o IA) que modifique este repositorio.
 ## Seguridad y datos
 
 - Seguridad desde el diseño. **Validar la autorización en el backend.**
-- `SYSTEM_ADMIN_EMAILS` (trait `IdentifiesSystemAdministrators`) es una autorización **transitoria** solo para los módulos de administración (clínica, sucursales, usuarios); los módulos operativos y clínicos no deben usarla (ADR 0007).
+- Autorización con roles y permisos (ADR 0009): las Policies usan `$user->hasPermission(Permission::X, $sucursal)`. Cada módulo añade sus permisos a `App\Enums\Permission` y los concede a los roles predeterminados con una migración de datos propia; no crea tablas de permisos propias, no usa `Gate::before` ni condiciones del tipo `is_admin`. La administración nunca implica acceso clínico.
+- Auditoría (ADR 0010): las Actions que cambian datos llaman a `App\Actions\Audit\RecordAuditEvent` dentro de su transacción, con la sucursal afectada y solo atributos de una lista blanca (nunca secretos). No se crean tablas de auditoría propias.
 - No usar datos clínicos ni personales reales en pruebas, seeders o demostraciones.
 - No versionar secretos (`.env`, `.env.testing`, `.postgres/` están excluidos).
 - Instantes en UTC (`timestamptz`); fechas civiles como `DATE`; importes con `NUMERIC`, nunca `FLOAT`.
@@ -34,6 +35,7 @@ Estas reglas aplican a todo agente (humano o IA) que modifique este repositorio.
 ## Sucursales
 
 - Toda operación (cita, atención, pago, caja, inventario) debe registrar la sucursal responsable usando `App\Services\BranchAccess::current()` y validar el acceso con `canAccess()`.
+- `hasPermission($permiso)` sin sucursal comprueba el permiso **global**. Para recursos de una sucursal, pasa esa sucursal y comprueba además `BranchAccess::canAccess()`: una asignación global no limita por sí sola a qué sucursales accede la cuenta.
 
 ## División del trabajo entre agentes
 

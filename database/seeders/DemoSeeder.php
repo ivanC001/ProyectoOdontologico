@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\Branch;
 use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Models\Role;
+use App\Models\RoleAssignment;
 use App\Models\User;
 use App\Rules\Ruc;
 use DateTimeInterface;
@@ -130,19 +132,24 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Staff accounts covering the states the interface must show.
+     * Staff accounts covering the states the interface must show, with
+     * predefined roles (global and per branch).
      *
-     * @return list<array{string, string, string}> E-mail, access and state of each account.
+     * @return list<array{string, string, string, string}> E-mail, access, roles and state of each account.
      */
     private function createUsers(string $password, Branch $central, Branch $miraflores, Branch $norte): array
     {
         $admin = $this->createUser('Administración Demo', 'admin', $password, allBranches: true);
+        $this->assignRole($admin, Role::OWNER);
 
         $reception = $this->createUser('Recepción Demo', 'recepcion', $password, createdBy: $admin);
         $reception->branches()->attach($central);
+        $this->assignRole($reception, 'receptionist', $central, $admin);
 
         $dentist = $this->createUser('Odontología Demo', 'odontologia', $password, createdBy: $admin, lastLoginAt: now()->subDay());
         $dentist->branches()->attach([$central->id, $miraflores->id]);
+        $this->assignRole($dentist, 'dentist', $central, $admin);
+        $this->assignRole($dentist, 'dentist', $miraflores, $admin);
 
         // Invited and not yet accepted: unknown password, unverified e-mail.
         $pending = $this->createUser('Invitación Pendiente Demo', 'pendiente', Str::password(40), createdBy: $admin, verified: false);
@@ -152,12 +159,25 @@ class DemoSeeder extends Seeder
         $inactive->branches()->attach([$miraflores->id, $norte->id]);
 
         return [
-            [$admin->email, 'Todas las sucursales', 'Activa · usa la contraseña'],
-            [$reception->email, $central->name, 'Activa · usa la contraseña'],
-            [$dentist->email, "{$central->name} y {$miraflores->name}", 'Activa · usa la contraseña'],
-            [$pending->email, $miraflores->name, 'Invitación pendiente (sin contraseña conocida)'],
-            [$inactive->email, "{$miraflores->name} y {$norte->name} (inactiva)", 'Desactivada (no puede iniciar sesión)'],
+            [$admin->email, 'Todas las sucursales', 'Propietario (global)', 'Activa · usa la contraseña'],
+            [$reception->email, $central->name, "Recepcionista ({$central->name})", 'Activa · usa la contraseña'],
+            [$dentist->email, "{$central->name} y {$miraflores->name}", "Odontólogo ({$central->name} y {$miraflores->name})", 'Activa · usa la contraseña'],
+            [$pending->email, $miraflores->name, '—', 'Invitación pendiente (sin contraseña conocida)'],
+            [$inactive->email, "{$miraflores->name} y {$norte->name} (inactiva)", '—', 'Desactivada (no puede iniciar sesión)'],
         ];
+    }
+
+    /**
+     * Assigns a predefined role (inserted by a migration) by key.
+     */
+    private function assignRole(User $user, string $roleKey, ?Branch $branch = null, ?User $assignedBy = null): void
+    {
+        RoleAssignment::query()->forceCreate([
+            'user_id' => $user->id,
+            'role_id' => Role::query()->where('key', $roleKey)->valueOrFail('id'),
+            'branch_id' => $branch?->id,
+            'assigned_by' => $assignedBy?->id,
+        ]);
     }
 
     private function createUser(
@@ -188,22 +208,13 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * @param  list<array{string, string, string}>  $accounts
+     * @param  list<array{string, string, string, string}>  $accounts
      */
     private function report(string $password, array $accounts): void
     {
         $this->command->info('Datos de demostración cargados (ficticios).');
-        $this->command->table(['Cuenta', 'Acceso a sucursales', 'Estado'], $accounts);
+        $this->command->table(['Cuenta', 'Acceso a sucursales', 'Roles', 'Estado'], $accounts);
         $this->command->line('Contraseña de las cuentas activas: '.$password);
         $this->command->line('Se muestra solo esta vez y no se guarda en ningún archivo.');
-
-        $adminEmail = 'admin@'.self::EMAIL_DOMAIN;
-
-        /** @var list<string> $adminEmails */
-        $adminEmails = config('system.admin_emails');
-
-        if (! in_array($adminEmail, $adminEmails, true)) {
-            $this->command->warn("Para administrar clínica, sucursales y usuarios, añade {$adminEmail} a SYSTEM_ADMIN_EMAILS en .env.");
-        }
     }
 }

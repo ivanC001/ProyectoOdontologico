@@ -2,9 +2,10 @@
 
 namespace App\Actions\User;
 
+use App\Actions\Audit\RecordAuditEvent;
+use App\Enums\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Updates a staff account's data and branch access.
@@ -12,10 +13,21 @@ use Illuminate\Support\Facades\Log;
  * Changing the e-mail marks it as unverified: a pending account receives a
  * new invitation at the new address; an active account receives the
  * standard verification e-mail.
+ *
+ * Branch-scoped role assignments are not pruned when access is removed:
+ * they simply stop having effect (see HasRoleAssignments).
  */
 class UpdateUserAccount
 {
-    public function __construct(private SendUserInvitation $sendUserInvitation) {}
+    /**
+     * Attributes recorded in the audit log.
+     */
+    private const AUDITED_ATTRIBUTES = ['name', 'email', 'all_branches'];
+
+    public function __construct(
+        private SendUserInvitation $sendUserInvitation,
+        private RecordAuditEvent $recordAuditEvent,
+    ) {}
 
     /**
      * @param  array{name: string, email: string}  $data
@@ -25,7 +37,9 @@ class UpdateUserAccount
     {
         $wasPending = ! $user->hasVerifiedEmail() && $user->last_login_at === null;
 
-        $emailChanged = DB::transaction(function () use ($user, $data, $allBranches, $branchIds): bool {
+        $emailChanged = DB::transaction(function () use ($admin, $user, $data, $allBranches, $branchIds): bool {
+            $branchesBefore = $this->branchIds($user);
+
             $user->fill($data);
             $user->all_branches = $allBranches;
             $emailChanged = $user->isDirty('email');
@@ -37,6 +51,18 @@ class UpdateUserAccount
             $user->save();
             $user->branches()->sync($allBranches ? [] : $branchIds);
 
+            [$old, $new] = RecordAuditEvent::changes($user, self::AUDITED_ATTRIBUTES);
+            $branchesAfter = $this->branchIds($user);
+
+            if ($branchesBefore !== $branchesAfter) {
+                $old['branch_ids'] = $branchesBefore;
+                $new['branch_ids'] = $branchesAfter;
+            }
+
+            if ($new !== []) {
+                $this->recordAuditEvent->handle($admin, AuditEvent::UserUpdated, $user, $old, $new);
+            }
+
             return $emailChanged;
         });
 
@@ -46,12 +72,14 @@ class UpdateUserAccount
                 : $user->sendEmailVerificationNotification();
         }
 
-        Log::info('User account updated', [
-            'admin_id' => $admin->id,
-            'user_id' => $user->id,
-            'email_changed' => $emailChanged,
-        ]);
-
         return $user;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function branchIds(User $user): array
+    {
+        return array_values($user->branches()->orderBy('branches.id')->pluck('branches.id')->map(fn ($id): int => (int) $id)->all());
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\User;
 use App\Notifications\UserInvitation;
@@ -10,14 +11,13 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    config(['system.admin_emails' => ['admin@clinica.pe']]);
     Notification::fake();
 });
 
 function usersAdmin(): User
 {
     // Fixed name: the users list is sorted alphabetically.
-    return User::factory()->withAllBranches()->create(['name' => 'Administración Sistema', 'email' => 'admin@clinica.pe']);
+    return userWithRole('owner', ['name' => 'Administración Sistema', 'email' => 'admin@clinica.pe', 'all_branches' => true]);
 }
 
 test('user routes require authentication and a verified e-mail', function () {
@@ -237,4 +237,68 @@ test('the users list exposes account status without sensitive fields', function 
             ->missing('users.1.password')
             ->missing('users.1.two_factor_secret')
         );
+});
+
+test('nobody changes an account that holds more permissions than they do (dominance)', function () {
+    $generalAdmin = userWithRole('general_admin', ['all_branches' => true]);
+    $owner = userWithRole('owner', ['email' => 'duena@clinica.pe']);
+    userWithRole('owner'); // another owner: the last-owner rule is not what stops it
+
+    $this->actingAs($generalAdmin)->get(route('users.show', $owner))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('canUpdate', false)
+            ->where('canChangeStatus', false)
+            ->where('canResendInvitation', false));
+
+    // Changing the owner's e-mail would allow taking over the account.
+    $this->actingAs($generalAdmin)
+        ->put(route('users.update', $owner), ['name' => $owner->name, 'email' => 'atacante@ejemplo.com', 'branch_access' => 'all'])
+        ->assertForbidden();
+    $this->actingAs($generalAdmin)->patch(route('users.status.update', $owner), ['is_active' => false])->assertForbidden();
+
+    $owner->forceFill(['email_verified_at' => null])->save();
+    $this->actingAs($generalAdmin)->post(route('users.invitation.store', $owner))->assertForbidden();
+
+    expect($owner->fresh()->email)->toBe('duena@clinica.pe')
+        ->and($owner->fresh()->is_active)->toBeTrue();
+});
+
+test('an auditor sees staff accounts read-only', function () {
+    $auditor = userWithRole('auditor');
+    $other = User::factory()->create();
+
+    $this->actingAs($auditor)->get(route('users.index'))->assertOk();
+    $this->actingAs($auditor)->get(route('users.show', $other))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('users/form')
+            ->where('canUpdate', false)
+            ->where('canChangeStatus', false)
+            ->where('canAssign', false));
+
+    $this->actingAs($auditor)->get(route('users.create'))->assertForbidden();
+    $this->actingAs($auditor)
+        ->put(route('users.update', $other), ['name' => 'X', 'email' => $other->email, 'branch_access' => 'all'])
+        ->assertForbidden();
+});
+
+test('the last active owner cannot be deactivated', function () {
+    // An actor holding every permission (custom role), so only the
+    // last-owner rule can stop it.
+    $actor = userWithPermissions(Permission::cases());
+    $owner = userWithRole('owner');
+
+    $this->actingAs($actor)
+        ->patch(route('users.status.update', $owner), ['is_active' => false])
+        ->assertSessionHasErrors('is_active');
+
+    expect($owner->fresh()->is_active)->toBeTrue();
+
+    userWithRole('owner');
+
+    $this->actingAs($actor)
+        ->patch(route('users.status.update', $owner), ['is_active' => false])
+        ->assertSessionHasNoErrors();
+
+    expect($owner->fresh()->is_active)->toBeFalse();
 });

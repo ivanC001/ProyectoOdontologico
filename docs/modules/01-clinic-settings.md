@@ -11,7 +11,7 @@ Registrar los datos generales que identifican a **la** clínica (única) en todo
 - Registro único de la clínica: razón social, nombre comercial, RUC (con dígito verificador), dirección fiscal, ubigeo, teléfono, correo, sitio web y logotipo.
 - El nombre comercial y el logotipo reemplazan al nombre e icono provisionales en el sidebar, la autenticación, el sitio público y la página de error.
 - Pantalla **Clínica** (sidebar → Administración), en modo de solo lectura para quien no es administrador.
-- Autorización transitoria mediante `SYSTEM_ADMIN_EMAILS` ([ADR 0007](../decisions/0007-transitional-clinic-authorization.md)).
+- Autorización: hasta el módulo 04, regla transitoria `SYSTEM_ADMIN_EMAILS` (ADR 0007). Desde el módulo 04, permiso `clinic.update` ([ADR 0009](../decisions/0009-roles-and-permissions.md)).
 - Estado de la configuración en el dashboard.
 
 **Excluido**
@@ -57,16 +57,11 @@ La página recibe esos valores en la prop `regionalSettings`. Hasta el 06/12/202
 - **Normalización:** se quitan los espacios sobrantes, el RUC queda solo con dígitos y el correo en minúsculas.
 - **Sitio web:** solo `http` o `https` (se rechazan esquemas como `javascript:`).
 - **Logotipo:** PNG, JPG o WEBP, máximo 1 MB y 2048 × 2048 px. **No se aceptan SVG**, porque pueden contener scripts. Se guarda en el disco privado `local`, en `storage/app/private/clinic/`, y se sirve con `/clinica/logo` (`Cache-Control` público, `Content-Security-Policy: default-src 'none'` y `nosniff`). El logo anterior se elimina después de confirmar la transacción. No requiere `storage:link`.
-- **Trazabilidad:** `updated_by` y `updated_at`. El log técnico registra quién guardó y los **nombres** de los campos modificados (sin sus valores).
+- **Trazabilidad:** `updated_by` y `updated_at`. Desde el módulo 04, cada cambio queda en `audit_logs` con los valores anteriores y nuevos de los campos modificados (del logo, solo que cambió). Antes, un log técnico registraba solo los nombres de los campos.
 
 ### Configuración
 
-```env
-# Transitorio: correos (separados por comas) que pueden editar la clínica.
-SYSTEM_ADMIN_EMAILS=admin@tu-clinica.pe
-```
-
-Después de crear el usuario con `php artisan app:create-user`, añade su correo a `SYSTEM_ADMIN_EMAILS`. Si la configuración está en caché (`config:cache`), vuelve a generarla.
+Después de crear el usuario con `php artisan app:create-user`, nómbralo propietario con `php artisan app:assign-role <correo> owner` (módulo 04). La regla anterior, `SYSTEM_ADMIN_EMAILS`, ya no existe.
 
 El **título de la pestaña del navegador** y el **remitente de los correos** siguen usando `APP_NAME`: conviene darle el mismo valor que el nombre comercial.
 
@@ -91,7 +86,7 @@ El **título de la pestaña del navegador** y el **remitente de los correos** si
 
 ## Riesgos y trabajo pendiente
 
-- La autorización con `SYSTEM_ADMIN_EMAILS` es **transitoria**: la reemplazará el módulo de roles y permisos.
+- ~~Autorización transitoria con `SYSTEM_ADMIN_EMAILS`~~: reemplazada por roles y permisos en el módulo 04.
 - Catálogo de ubigeos INEI pendiente (hoy solo se valida el formato).
 - El título de las pestañas usa `APP_NAME`.
 - Auditoría con historial de cambios pendiente (módulo de auditoría).

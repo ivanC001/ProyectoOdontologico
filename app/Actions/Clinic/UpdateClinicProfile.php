@@ -2,11 +2,12 @@
 
 namespace App\Actions\Clinic;
 
+use App\Actions\Audit\RecordAuditEvent;
+use App\Enums\AuditEvent;
 use App\Models\Clinic;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
@@ -20,6 +21,13 @@ use RuntimeException;
 class UpdateClinicProfile
 {
     public const LOGO_DIRECTORY = 'clinic';
+
+    /**
+     * Attributes recorded in the audit log.
+     */
+    private const AUDITED_ATTRIBUTES = ['legal_name', 'trade_name', 'ruc', 'fiscal_address', 'ubigeo', 'phone', 'email', 'website'];
+
+    public function __construct(private RecordAuditEvent $recordAuditEvent) {}
 
     /**
      * @param  array{legal_name: string, trade_name: string, ruc: string, fiscal_address: string, ubigeo: string, phone: string|null, email: string|null, website: string|null}  $data
@@ -42,6 +50,7 @@ class UpdateClinicProfile
         try {
             [$clinic, $obsoleteLogo] = DB::transaction(function () use ($user, $data, $newLogoPath, $removeLogo) {
                 $clinic = Clinic::query()->lockForUpdate()->first() ?? new Clinic;
+                $isNew = ! $clinic->exists;
                 $previousLogo = $clinic->logo_path;
 
                 $clinic->fill($data);
@@ -53,13 +62,20 @@ class UpdateClinicProfile
                     $clinic->logo_path = null;
                 }
 
-                $changed = array_keys($clinic->getDirty());
                 $clinic->save();
 
-                Log::info('Clinic settings saved', [
-                    'user_id' => $user->id,
-                    'changed_fields' => array_values(array_diff($changed, ['updated_by'])),
-                ]);
+                [$old, $new] = $isNew
+                    ? [[], $clinic->only(self::AUDITED_ATTRIBUTES)]
+                    : RecordAuditEvent::changes($clinic, self::AUDITED_ATTRIBUTES);
+
+                // The file path is internal: only record that the logo changed.
+                if ($previousLogo !== $clinic->logo_path) {
+                    $new['logo_changed'] = true;
+                }
+
+                if ($new !== []) {
+                    $this->recordAuditEvent->handle($user, AuditEvent::ClinicUpdated, $clinic, $old, $new);
+                }
 
                 $obsolete = $previousLogo !== null && $previousLogo !== $clinic->logo_path ? $previousLogo : null;
 

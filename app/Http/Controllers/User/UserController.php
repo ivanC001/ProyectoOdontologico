@@ -4,10 +4,14 @@ namespace App\Http\Controllers\User;
 
 use App\Actions\User\InviteUser;
 use App\Actions\User\UpdateUserAccount;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\SaveUserRequest;
 use App\Models\Branch;
+use App\Models\Role;
+use App\Models\RoleAssignment;
 use App\Models\User;
+use App\Services\BranchAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -48,8 +52,14 @@ class UserController extends Controller
         return Inertia::render('users/form', [
             'user' => null,
             'branches' => $this->branchOptions(),
+            'canUpdate' => true,
             'canChangeStatus' => false,
             'canResendInvitation' => false,
+            // Roles are assigned from the detail page, once the account exists.
+            'roleAssignments' => [],
+            'assignableRoles' => [],
+            'assignmentBranches' => [],
+            'canAssign' => false,
         ]);
     }
 
@@ -82,9 +92,73 @@ class UserController extends Controller
                 'is_self' => $request->user()->id === $user->id,
             ],
             'branches' => $this->branchOptions($user),
+            // False for read-only viewers (e.g. the auditor) and for accounts
+            // that hold more permissions than the viewer (dominance rule).
+            'canUpdate' => $request->user()->can('update', $user),
             'canChangeStatus' => $request->user()->can('changeStatus', $user),
             'canResendInvitation' => $request->user()->can('resendInvitation', $user),
+            ...$this->roleProps($request->user(), $user),
         ]);
+    }
+
+    /**
+     * Roles card of the detail page.
+     *
+     * - roleAssignments: `effective` is false while the assignment cannot
+     *   apply (account inactive or unverified, or a branch that is inactive
+     *   or no longer accessible).
+     * - assignableRoles: only the roles the viewer may grant (anti-escalation).
+     * - assignmentBranches: branches where the account may receive a role
+     *   (active and accessible to it).
+     *
+     * @return array{roleAssignments: list<array<string, mixed>>, assignableRoles: list<array<string, mixed>>, assignmentBranches: list<array{id: int, code: string, name: string}>, canAssign: bool}
+     */
+    private function roleProps(User $viewer, User $user): array
+    {
+        $branchAccess = app(BranchAccess::class);
+        $accessible = $branchAccess->accessibleBranches($user);
+        $canAssign = $viewer->can('viewAny', [RoleAssignment::class, $user]);
+
+        $assignments = array_values($user->roleAssignments()
+            ->with(['role.permissions', 'branch:id,code,name,is_active'])
+            ->get()
+            ->sortBy(fn (RoleAssignment $assignment): string => $assignment->role->name)
+            ->map(fn (RoleAssignment $assignment): array => [
+                'id' => $assignment->id,
+                'role' => $assignment->role->only(['id', 'key', 'name']),
+                'branch' => $assignment->branch?->only(['id', 'code', 'name', 'is_active']),
+                'effective' => $user->canExercisePermissions()
+                    && ($assignment->isGlobal() || $accessible->contains('id', $assignment->branch_id)),
+                'assigned_at' => $assignment->created_at?->toIso8601String(),
+                'canRevoke' => $viewer->can('delete', $assignment),
+            ])
+            ->all());
+
+        $assignableRoles = ! $canAssign ? [] : array_values(Role::query()
+            ->with('permissions')
+            ->orderByRaw('key IS NULL')
+            ->orderByRaw('CASE WHEN key IS NOT NULL THEN id END')
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (Role $role): bool => $viewer->can('create', [RoleAssignment::class, $user, $role]))
+            ->map(fn (Role $role): array => [
+                'id' => $role->id,
+                'key' => $role->key,
+                'name' => $role->name,
+                'permissions_count' => count($role->permissionList()),
+                // Whether a branch assignment of this role grants anything today.
+                'hasBranchScopablePermissions' => collect($role->permissionList())->contains(fn (Permission $permission): bool => $permission->isBranchScopable()),
+            ])
+            ->all());
+
+        return [
+            'roleAssignments' => $assignments,
+            'assignableRoles' => $assignableRoles,
+            'assignmentBranches' => array_values($accessible
+                ->map(fn (Branch $branch): array => ['id' => $branch->id, 'code' => $branch->code, 'name' => $branch->name])
+                ->all()),
+            'canAssign' => $canAssign,
+        ];
     }
 
     public function update(SaveUserRequest $request, User $user, UpdateUserAccount $updateUserAccount): RedirectResponse

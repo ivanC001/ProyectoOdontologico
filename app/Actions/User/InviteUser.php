@@ -2,9 +2,10 @@
 
 namespace App\Actions\User;
 
+use App\Actions\Audit\RecordAuditEvent;
+use App\Enums\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -12,10 +13,14 @@ use Illuminate\Support\Str;
  *
  * The account gets a random, unknown password: the owner chooses theirs
  * through the invitation link, which also verifies the e-mail address.
+ * Roles are assigned afterwards, from the account's detail page.
  */
 class InviteUser
 {
-    public function __construct(private SendUserInvitation $sendUserInvitation) {}
+    public function __construct(
+        private SendUserInvitation $sendUserInvitation,
+        private RecordAuditEvent $recordAuditEvent,
+    ) {}
 
     /**
      * @param  array{name: string, email: string}  $data
@@ -32,14 +37,20 @@ class InviteUser
                 'email_verified_at' => null,
             ])->save();
 
-            $user->branches()->sync($allBranches ? [] : $branchIds);
+            $assignedBranches = $allBranches ? [] : $branchIds;
+            $user->branches()->sync($assignedBranches);
+
+            $this->recordAuditEvent->handle($admin, AuditEvent::UserInvited, $user, [], [
+                'name' => $user->name,
+                'email' => $user->email,
+                'all_branches' => $allBranches,
+                'branch_ids' => $assignedBranches,
+            ]);
 
             return $user;
         });
 
         $this->sendUserInvitation->handle($user);
-
-        Log::info('User invited', ['admin_id' => $admin->id, 'user_id' => $user->id]);
 
         return $user;
     }

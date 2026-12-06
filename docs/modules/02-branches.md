@@ -36,7 +36,7 @@ Registrar la sede principal y las sucursales de la clínica, con su estado y su 
 | Pieza         | Archivo                                                                                                                                                                                                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Modelos       | `app/Models/Branch.php` (`effectiveBusinessHours()`, `scopeActive`), `app/Models/BusinessHour.php` (`scopeClinicGeneral`)                                                                                                                                                 |
-| Autorización  | `app/Policies/BranchPolicy.php`; regla transitoria compartida en `app/Policies/Concerns/IdentifiesSystemAdministrators.php` ([ADR 0007](../decisions/0007-transitional-clinic-authorization.md))                                                                          |
+| Autorización  | `app/Policies/BranchPolicy.php`, con permisos `branches.*` desde el módulo 04 ([ADR 0009](../decisions/0009-roles-and-permissions.md)): editar una sucursal se puede conceder solo en ella; designar la principal exige el permiso global (`designateMain`).              |
 | Validación    | `app/Http/Requests/Branch/{SaveBranchRequest,UpdateBranchStatusRequest,CopyBranchScheduleRequest}.php`, `app/Http/Requests/Clinic/UpdateClinicScheduleRequest.php`, `app/Concerns/{ValidatesWeeklySchedule,ContactValidationRules}.php`, `app/Support/WeeklySchedule.php` |
 | Acciones      | `app/Actions/Branch/{SaveBranch,ChangeBranchStatus,CopyBranchSchedule}.php`, `app/Actions/Schedule/ReplaceBusinessHours.php`                                                                                                                                              |
 | Controladores | `app/Http/Controllers/Branch/{BranchController,BranchStatusController,BranchScheduleCopyController}.php`, `app/Http/Controllers/Clinic/ClinicScheduleController.php`                                                                                                      |
@@ -72,7 +72,7 @@ Registrar la sede principal y las sucursales de la clínica, con su estado y su 
 
 ## Riesgos y trabajo pendiente
 
-- Autorización **transitoria** (`SYSTEM_ADMIN_EMAILS`) hasta el módulo de roles.
-- `branch_user` y el selector de sucursal llegan con el módulo de usuarios.
+- ~~Autorización transitoria (`SYSTEM_ADMIN_EMAILS`)~~: reemplazada por roles y permisos en el módulo 04.
+- ~~`branch_user` y el selector de sucursal~~: llegaron con el módulo 03.
 - Los cruces de horario se validan en la aplicación, no en la base (una restricción `EXCLUDE` requeriría `btree_gist`).
 - Catálogo de ubigeos pendiente.

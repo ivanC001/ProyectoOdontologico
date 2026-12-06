@@ -1,6 +1,6 @@
 # 0007. Autorización transitoria de los módulos de administración
 
-- **Estado:** Aceptada (05/12/2026). Ampliada en el Módulo 02. Será reemplazada por el módulo de roles y permisos.
+- **Estado:** Reemplazada por el [ADR 0009](0009-roles-and-permissions.md) (06/12/2026, módulo 04). Aceptada el 05/12/2026 y ampliada en el módulo 02. El trait, `config/system.php` y `SYSTEM_ADMIN_EMAILS` ya no existen.
 
 ## Contexto
 

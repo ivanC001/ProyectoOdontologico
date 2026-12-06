@@ -20,7 +20,7 @@ Administrar las cuentas del personal y su acceso a las sucursales, y permitir qu
 
 **Excluido**
 
-- Roles y permisos (Módulo 04), que reemplazará la regla transitoria `SYSTEM_ADMIN_EMAILS`.
+- Roles y permisos: los añadió el módulo 04, que reemplazó la regla transitoria `SYSTEM_ADMIN_EMAILS`.
 - Que el personal cambie su propio acceso a sucursales.
 - Auditoría con historial de cambios.
 
@@ -49,8 +49,8 @@ Administrar las cuentas del personal y su acceso a las sucursales, y permitir qu
 ### Primer administrador
 
 1. `php artisan app:create-user`: crea la cuenta verificada y con **acceso a todas las sucursales**.
-2. Añade su correo a `SYSTEM_ADMIN_EMAILS` en `.env`.
-3. Desde **Usuarios**, invita al resto del personal.
+2. `php artisan app:assign-role <correo> owner`: le asigna el rol Propietario (módulo 04).
+3. Desde **Usuarios**, invita al resto del personal y asígnale roles desde su ficha.
 
 En desarrollo (`MAIL_MAILER=log`), los correos de invitación se escriben en `storage/logs/laravel-AAAA-MM-DD.log`.
 
@@ -87,7 +87,7 @@ En desarrollo (`MAIL_MAILER=log`), los correos de invitación se escriben en `st
 
 ## Riesgos y trabajo pendiente
 
-- **Autorización transitoria** (`SYSTEM_ADMIN_EMAILS`) hasta el módulo de roles.
+- ~~Autorización transitoria (`SYSTEM_ADMIN_EMAILS`)~~: reemplazada por roles y permisos en el módulo 04, que también añadió la regla de dominancia (no se modifica una cuenta con más permisos que uno).
 - **Sesiones con llave de acceso:** la passkey no pasa por `authenticateUsing`. Una cuenta inactiva que entre con llave de acceso sale en su siguiente petición (`EnsureUserIsActive`).
 - **Correo real:** en producción hay que configurar un proveedor de correo (hoy `MAIL_MAILER=log`).
 - **Sucursal activa:** los módulos operativos futuros deben usar `BranchAccess::current()` para registrar la sucursal responsable de cada operación.

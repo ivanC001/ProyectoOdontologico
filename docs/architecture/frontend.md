@@ -53,7 +53,7 @@ Claro, oscuro y "según el sistema" (`hooks/use-appearance.tsx` del starter kit)
 
 ## Navegación según permisos
 
-Un elemento de `lib/navigation.ts` puede declarar `can` (una clave de `auth.can`). `NavMain` lo oculta si el usuario no tiene esa capacidad. Solo afecta a la visibilidad: el backend responde 403 de todos modos. El header incluye `BranchSwitcher` (sucursal de trabajo; datos en la prop compartida `branchContext`).
+Un elemento de `lib/navigation.ts` puede declarar `can` (una clave de `auth.can`: `manageClinic`, `manageBranches`, `manageUsers`, `manageRoles` o `viewAudit`). `NavMain` lo oculta si el usuario no tiene esa capacidad. Solo afecta a la visibilidad: el backend responde 403 de todos modos. El header incluye `BranchSwitcher` (sucursal de trabajo; datos en la prop compartida `branchContext`).
 
 ## Convenciones de props
 

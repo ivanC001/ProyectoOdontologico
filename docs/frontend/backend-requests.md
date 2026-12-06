@@ -32,7 +32,7 @@ _Ninguna._
 
 ### 001 — La prop `regional` de `clinic/edit` reemplaza la prop compartida
 
-- **Estado:** resuelta (pendiente de commit). La registró el backend al documentar el contrato.
+- **Estado:** resuelta (`eae20fe`). La registró el backend al documentar el contrato.
 - **Página:** `pages/clinic/edit.tsx`
 - **Problema:** `ClinicController::edit` enviaba una prop `regional` (país, zona, moneda y formatos) que **reemplazaba** la prop compartida `regional` (`locale`, `currencySymbol`…). En esa página, `useRegionalFormat()` recibía un objeto sin `locale`, así que "Última actualización" se formateaba con el idioma del navegador. En un navegador en inglés salía en orden MM/dd/aaaa.
 - **Solución:** la prop de la página se llama ahora `regionalSettings` en el controlador, la página y la prueba.

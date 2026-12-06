@@ -46,6 +46,7 @@ class BranchController extends Controller
             'otherBranches' => [],
             'canUpdate' => true,
             'canChangeStatus' => false,
+            'canDesignateMain' => $request->user()->can('designateMain', Branch::class),
             'isFirstBranch' => ! Branch::query()->exists(),
         ]);
     }
@@ -78,6 +79,7 @@ class BranchController extends Controller
                 ->get(['id', 'code', 'name']),
             'canUpdate' => $request->user()->can('update', $branch),
             'canChangeStatus' => $request->user()->can('changeStatus', $branch),
+            'canDesignateMain' => $request->user()->can('designateMain', Branch::class),
             'isFirstBranch' => false,
         ]);
     }
