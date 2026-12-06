@@ -40,7 +40,8 @@ type Props = {
     updatedAt: string | null;
     canUpdate: boolean;
     schedule: ScheduleInterval[];
-    regional: {
+    /** Not "regional": that name is the shared prop used for formatting. */
+    regionalSettings: {
         country: string;
         timezone: string;
         currency: string;
@@ -82,7 +83,7 @@ export default function ClinicEdit({
     hasLogo,
     updatedAt,
     canUpdate,
-    regional,
+    regionalSettings,
     schedule,
 }: Props) {
     const { clinic: clinicSummary } = usePage().props;
@@ -406,12 +407,15 @@ export default function ClinicEdit({
                             >
                                 <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                                     {[
-                                        ['País', regional.country],
-                                        ['Zona horaria', regional.timezone],
-                                        ['Moneda', regional.currency],
+                                        ['País', regionalSettings.country],
+                                        [
+                                            'Zona horaria',
+                                            regionalSettings.timezone,
+                                        ],
+                                        ['Moneda', regionalSettings.currency],
                                         [
                                             'Formato de fecha y hora',
-                                            `${regional.dateFormat} ${regional.timeFormat}`,
+                                            `${regionalSettings.dateFormat} ${regionalSettings.timeFormat}`,
                                         ],
                                     ].map(([label, value]) => (
                                         <div

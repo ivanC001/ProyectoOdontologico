@@ -53,6 +53,13 @@ npm install
 4. Para que ese usuario administre la clínica, las sucursales y los usuarios, añade su correo a `SYSTEM_ADMIN_EMAILS` en `.env`. Es una medida transitoria hasta el módulo de roles ([ADR 0007](docs/decisions/0007-transitional-clinic-authorization.md)).
 5. Invita al resto del personal desde **Usuarios**. En desarrollo (`MAIL_MAILER=log`), el correo con el enlace de invitación se escribe en `storage/logs/laravel-AAAA-MM-DD.log`.
 
+**Para desarrollar o revisar la interfaz,** en lugar de los pasos 3 a 5 puedes cargar datos ficticios sobre una base vacía con `php artisan migrate` y `php artisan db:seed`:
+
+- Se crean la clínica, tres sucursales, los horarios y cinco cuentas `@demo.test`.
+- El comando imprime una vez la contraseña aleatoria de las cuentas activas.
+- Para ver los módulos de administración, añade `admin@demo.test` a `SYSTEM_ADMIN_EMAILS`.
+- Solo funciona en los entornos `local` y `testing`. Detalles en [docs/frontend/README.md](docs/frontend/README.md).
+
 ## Ejecución local
 
 ```bash
@@ -73,6 +80,16 @@ npm run build
 ```
 
 Las pruebas corren sobre PostgreSQL (`odontologia_testing`), nunca sobre la base de desarrollo.
+
+## Trabajo con agentes
+
+Las reglas permanentes están en [AGENTS.md](AGENTS.md); Claude Code las carga a través de `CLAUDE.md`. El backend lo programa Claude Code y las vistas, Codex:
+
+- Guía de vistas: [resources/js/AGENTS.md](resources/js/AGENTS.md).
+- Flujo de trabajo y contrato de cada página: [docs/frontend/README.md](docs/frontend/README.md).
+- Solicitudes de las vistas al backend: [docs/frontend/backend-requests.md](docs/frontend/backend-requests.md).
+
+Codex debe iniciarse en la raíz del repositorio, para que los comandos (`npm`, `php artisan`) funcionen.
 
 ## Problemas frecuentes
 

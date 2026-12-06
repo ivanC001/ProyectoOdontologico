@@ -56,7 +56,10 @@ test('staff members can view the clinic settings in read-only mode', function ()
             ->where('clinic.configured', false)
             ->where('canUpdate', false)
             ->where('auth.can.manageClinic', false)
-            ->where('regional.timezone', 'America/Lima')
+            ->where('regionalSettings.timezone', 'America/Lima')
+            // The page must not replace the shared formatting settings.
+            ->where('regional.locale', config('regional.display_locale'))
+            ->where('regional.currencySymbol', config('regional.currency_symbol'))
         );
 });
 

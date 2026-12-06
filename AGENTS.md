@@ -35,6 +35,15 @@ Estas reglas aplican a todo agente (humano o IA) que modifique este repositorio.
 
 - Toda operación (cita, atención, pago, caja, inventario) debe registrar la sucursal responsable usando `App\Services\BranchAccess::current()` y validar el acceso con `canAccess()`.
 
+## División del trabajo entre agentes
+
+- **Backend (Claude Code):** modelos, migraciones, rutas, controladores, Form Requests, Policies, Actions, pruebas y el contrato de datos de cada página (`resources/js/types/`, `docs/frontend/README.md`).
+- **Vistas (Codex):** páginas, componentes, layouts y estilos en `resources/js` y `resources/css`.
+    - **Antes de modificar esos archivos, lee [`resources/js/AGENTS.md`](resources/js/AGENTS.md).** Codex solo carga los `AGENTS.md` de los directorios entre la raíz y aquel desde el que se inicia, así que esa guía puede no cargarse sola.
+    - Lo que una vista necesite del backend se pide en `docs/frontend/backend-requests.md`, no editando PHP.
+- Cada agente trabaja en su propia rama. Dos agentes no editan a la vez la misma copia de trabajo: si trabajan en paralelo, cada uno usa su `git worktree` (ver `docs/frontend/README.md`).
+- Datos de demostración (solo en local y sobre una base vacía): `php artisan db:seed`.
+
 ## Forma de trabajo
 
 - Corregir propuestas técnicas incorrectas explicando el motivo y una alternativa.

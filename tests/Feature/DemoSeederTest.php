@@ -1,0 +1,77 @@
+<?php
+
+use App\Models\Branch;
+use App\Models\BusinessHour;
+use App\Models\Clinic;
+use App\Models\User;
+use App\Rules\Ruc;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Artisan;
+
+test('demo data is fictitious and covers the states the interface shows', function () {
+    Artisan::call('db:seed', ['--class' => DemoSeeder::class]);
+
+    $clinic = Clinic::current();
+
+    expect($clinic)->not->toBeNull()
+        ->and(Ruc::isValid($clinic->ruc))->toBeTrue()
+        ->and($clinic->email)->toEndWith('@demo.test');
+
+    expect(Branch::query()->count())->toBe(3)
+        ->and(Branch::query()->where('is_main', true)->value('code'))->toBe('CEN')
+        ->and(Branch::query()->where('is_active', false)->value('code'))->toBe('NOR')
+        ->and(BusinessHour::query()->clinicGeneral()->count())->toBe(11)
+        ->and(Branch::query()->where('code', 'MIR')->firstOrFail()->businessHours()->count())->toBe(6);
+
+    expect(User::query()->pluck('email')->all())
+        ->toHaveCount(5)
+        ->each->toEndWith('@demo.test');
+
+    $admin = User::query()->where('email', 'admin@demo.test')->firstOrFail();
+    $pending = User::query()->where('email', 'pendiente@demo.test')->firstOrFail();
+    $reception = User::query()->where('email', 'recepcion@demo.test')->firstOrFail();
+
+    expect($admin->all_branches)->toBeTrue()
+        ->and($admin->hasVerifiedEmail())->toBeTrue()
+        ->and($pending->hasVerifiedEmail())->toBeFalse()
+        ->and($pending->last_login_at)->toBeNull()
+        ->and($reception->branches()->pluck('code')->all())->toBe(['CEN'])
+        ->and(User::query()->where('email', 'inactiva@demo.test')->value('is_active'))->toBeFalse();
+});
+
+test('the random password is printed once and lets the active accounts sign in', function () {
+    config(['system.admin_emails' => []]);
+
+    Artisan::call('db:seed', ['--class' => DemoSeeder::class]);
+    $output = Artisan::output();
+
+    expect(preg_match('/Contraseña de las cuentas activas: ([A-Za-z0-9]{20})/', $output, $matches))->toBe(1)
+        ->and($output)->toContain('SYSTEM_ADMIN_EMAILS');
+
+    $this->post(route('login.store'), [
+        'email' => 'recepcion@demo.test',
+        'password' => $matches[1],
+    ]);
+
+    $this->assertAuthenticatedAs(User::query()->where('email', 'recepcion@demo.test')->firstOrFail());
+});
+
+test('it refuses a database that already has clinic data', function () {
+    Branch::factory()->main()->create();
+
+    expect(fn () => Artisan::call('db:seed', ['--class' => DemoSeeder::class]))
+        ->toThrow(RuntimeException::class, 'base vacía');
+
+    expect(User::query()->count())->toBe(0)
+        ->and(Clinic::query()->exists())->toBeFalse();
+});
+
+test('it refuses to run outside the local and testing environments', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    expect(fn () => app(DemoSeeder::class)->run())
+        ->toThrow(RuntimeException::class, 'entornos local o testing');
+
+    expect(Clinic::query()->exists())->toBeFalse()
+        ->and(User::query()->count())->toBe(0);
+});

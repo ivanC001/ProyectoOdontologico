@@ -32,6 +32,8 @@ La propuesta inicial incluía valores regionales editables a nivel de clínica. 
 
 Por eso son **restricciones del sistema** (nivel 1 de la precedencia) y la pantalla los muestra en solo lectura. Los valores corporativos editables se añadirán cuando un módulo los necesite (por ejemplo, la duración por defecto de las citas en Agenda), con la precedencia sistema → clínica → sucursal → usuario.
 
+La página recibe esos valores en la prop `regionalSettings`. Hasta el 06/12/2026 se llamaba `regional` y reemplazaba la prop compartida del mismo nombre: la fecha de "Última actualización" se formateaba con el idioma del navegador ([solicitud 001](../frontend/backend-requests.md)).
+
 ## Implementación
 
 | Pieza                                                                 | Archivo                                                                                                        |

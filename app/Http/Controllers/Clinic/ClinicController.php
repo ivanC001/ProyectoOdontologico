@@ -34,7 +34,9 @@ class ClinicController extends Controller
             'updatedAt' => $clinic?->updated_at?->toIso8601String(),
             'canUpdate' => $request->user()->can('update', Clinic::class),
             'schedule' => WeeklySchedule::toArray(BusinessHour::query()->clinicGeneral()->get()),
-            'regional' => [
+            // Not "regional": that key is the shared formatting settings used
+            // by useRegionalFormat() on every page.
+            'regionalSettings' => [
                 'country' => config('regional.country'),
                 'timezone' => config('regional.display_timezone'),
                 'currency' => config('regional.currency'),
