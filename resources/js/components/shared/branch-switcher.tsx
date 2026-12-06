@@ -29,8 +29,8 @@ export default function BranchSwitcher() {
                 title="No tienes sucursales asignadas. Comunícate con la administración."
             >
                 <MapPinOff className="size-3.5" aria-hidden="true" />
+                <span className="sm:hidden">Sin sucursal</span>
                 <span className="hidden sm:inline">Sin sucursal asignada</span>
-                <span className="sr-only sm:hidden">Sin sucursal asignada</span>
             </div>
         );
     }
@@ -43,16 +43,18 @@ export default function BranchSwitcher() {
                 <Button
                     variant="outline"
                     size="sm"
-                    className="max-w-56 gap-2"
+                    className="max-w-32 gap-2 sm:max-w-56"
                     aria-label={`Sucursal de trabajo: ${current?.name ?? 'ninguna'}. Cambiar sucursal`}
+                    title={current?.name}
                     data-test="branch-switcher"
                 >
                     <MapPinned className="size-4 shrink-0" aria-hidden="true" />
-                    <span className="hidden truncate sm:inline">
+                    {/* Always visible: every operation is recorded in this branch. */}
+                    <span className="truncate">
                         {current?.name ?? 'Elegir sucursal'}
                     </span>
                     <ChevronsUpDown
-                        className="size-3.5 shrink-0 opacity-60"
+                        className="hidden size-3.5 shrink-0 opacity-60 sm:block"
                         aria-hidden="true"
                     />
                 </Button>

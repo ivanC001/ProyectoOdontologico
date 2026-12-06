@@ -32,6 +32,14 @@ function branchAccessLabel(user: ManagedUserListItem): string {
         : `${user.branches_count} sucursales`;
 }
 
+function accountStatusLabel(user: ManagedUserListItem): string {
+    if (user.pending_invitation) {
+        return 'Invitación pendiente';
+    }
+
+    return user.email_verified ? 'Verificada' : 'Correo por verificar';
+}
+
 export default function UsersIndex({
     users,
 }: {
@@ -66,7 +74,10 @@ export default function UsersIndex({
                         action={newUserButton}
                     />
                 ) : (
-                    <Card className="gap-0 py-0 shadow-card">
+                    // Columns adapt to the card width (container queries), not
+                    // the viewport, because the sidebar changes the space
+                    // available. Hidden columns stay in the user's detail page.
+                    <Card className="@container gap-0 py-0 shadow-card">
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
@@ -74,10 +85,18 @@ export default function UsersIndex({
                                         Usuario
                                     </TableHead>
                                     <TableHead>Estado</TableHead>
-                                    <TableHead>Cuenta</TableHead>
-                                    <TableHead>Doble factor</TableHead>
-                                    <TableHead>Acceso</TableHead>
-                                    <TableHead>Último acceso</TableHead>
+                                    <TableHead className="hidden @3xl:table-cell">
+                                        Cuenta
+                                    </TableHead>
+                                    <TableHead className="hidden @4xl:table-cell">
+                                        Doble factor
+                                    </TableHead>
+                                    <TableHead className="hidden @xl:table-cell">
+                                        Acceso
+                                    </TableHead>
+                                    <TableHead className="hidden @2xl:table-cell">
+                                        Último acceso
+                                    </TableHead>
                                     <TableHead className="w-10">
                                         <span className="sr-only">Abrir</span>
                                     </TableHead>
@@ -103,6 +122,15 @@ export default function UsersIndex({
                                             <div className="text-xs text-muted-foreground">
                                                 {user.email}
                                             </div>
+                                            <div className="mt-0.5 text-xs text-muted-foreground @xl:hidden">
+                                                {branchAccessLabel(user)}
+                                            </div>
+                                            {(user.pending_invitation ||
+                                                !user.email_verified) && (
+                                                <div className="mt-0.5 text-xs font-medium @3xl:hidden">
+                                                    {accountStatusLabel(user)}
+                                                </div>
+                                            )}
                                         </TableCell>
                                         <TableCell>
                                             {user.is_active ? (
@@ -115,22 +143,18 @@ export default function UsersIndex({
                                                 </Badge>
                                             )}
                                         </TableCell>
-                                        <TableCell>
-                                            {user.pending_invitation
-                                                ? 'Invitación pendiente'
-                                                : user.email_verified
-                                                  ? 'Verificada'
-                                                  : 'Correo por verificar'}
+                                        <TableCell className="hidden @3xl:table-cell">
+                                            {accountStatusLabel(user)}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @4xl:table-cell">
                                             {user.two_factor_enabled
                                                 ? 'Activado'
                                                 : 'No activado'}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @xl:table-cell">
                                             {branchAccessLabel(user)}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @2xl:table-cell">
                                             {user.last_login_at
                                                 ? format.dateTime(
                                                       user.last_login_at,

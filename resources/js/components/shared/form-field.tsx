@@ -43,7 +43,7 @@ export default function FormField({
         [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
     return (
-        <div className={cn('grid gap-2', className)}>
+        <div className={cn('grid content-start gap-2', className)}>
             <div className="flex items-center justify-between gap-2">
                 <Label htmlFor={id}>{label}</Label>
                 {labelAction}

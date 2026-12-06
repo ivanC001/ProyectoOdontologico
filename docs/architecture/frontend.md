@@ -39,7 +39,7 @@ Claro, oscuro y "según el sistema" (`hooks/use-appearance.tsx` del starter kit)
 
 ## Layouts
 
-- **Administrativo** (`layouts/app/app-sidebar-layout.tsx`): sidebar colapsable (modo icono, menú móvil tipo _sheet_) y header con botón del sidebar, breadcrumbs, título en móvil, espacio informativo para el futuro selector de sucursal (no funcional), selector de tema y menú de usuario.
+- **Administrativo** (`layouts/app/app-sidebar-layout.tsx`): sidebar colapsable (modo icono, menú móvil tipo _sheet_) y header con botón del sidebar, breadcrumbs, título en móvil, selector de sucursal (`BranchSwitcher`), selector de tema y menú de usuario.
 - **Autenticación** (`layouts/auth/auth-split-layout.tsx`): panel de marca en pantallas grandes y formulario centrado en todos los tamaños, sin imágenes externas.
 - **Público** (`layouts/public-layout.tsx`): header fijo, navegación por secciones, menú móvil, enlace de salto al contenido y footer.
 
@@ -57,7 +57,7 @@ Un elemento de `lib/navigation.ts` puede declarar `can` (una clave de `auth.can`
 
 ## Convenciones de props
 
-- Una página **no** debe declarar props con el mismo nombre que una prop compartida (`name`, `clinic`, `auth`, `regional`…): la de la página la reemplaza. Ejemplo: `clinic/edit` usa `clinicData`.
+- Una página **no** debe declarar props con el mismo nombre que una prop compartida (`name`, `clinic`, `auth`, `regional`…): la de la página la reemplaza. Ejemplo: `clinic/edit` usa `clinicData` y `regionalSettings`.
 - Los formularios con campos no controlados (`defaultValue`) llevan una `key` derivada de los datos del servidor, para mostrar los valores normalizados después de guardar.
 
 ## Formato regional
