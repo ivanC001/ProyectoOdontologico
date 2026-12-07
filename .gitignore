@@ -12,9 +12,7 @@
 /resources/js/wayfinder
 /vendor
 .DS_Store
-.env
 .env.backup
-.env.production
 .env.testing
 *.dump
 *.sql.gz
@@ -31,7 +29,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.nova
-/.vscode
 /.zed
 /.agents
 /.amp
@@ -47,3 +44,4 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+config.bat
