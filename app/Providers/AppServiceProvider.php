@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\Employee;
 use App\Models\Role;
+use App\Models\Specialty;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -67,7 +69,9 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'branch' => Branch::class,
             'clinic' => Clinic::class,
+            'employee' => Employee::class,
             'role' => Role::class,
+            'specialty' => Specialty::class,
             'user' => User::class,
         ]);
 

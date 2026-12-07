@@ -114,6 +114,26 @@ trait HasRoleAssignments
             ->flatMap(fn (RoleAssignment $assignment) => $assignment->permissions->pluck('permission')));
     }
 
+    /**
+     * Branches where a BRANCH assignment grants the (branch-scopable)
+     * permission. It does not check access to those branches: callers
+     * intersect it with BranchAccess::accessibleBranches().
+     *
+     * @return list<int>
+     */
+    public function branchIdsWithPermission(Permission $permission): array
+    {
+        if (! $this->canExercisePermissions() || ! $permission->isBranchScopable()) {
+            return [];
+        }
+
+        return array_values(array_unique($this->loadedRoleAssignments()
+            ->filter(fn (RoleAssignment $assignment): bool => ! $assignment->isGlobal()
+                && self::assignmentGrants($assignment, $permission))
+            ->map(fn (RoleAssignment $assignment): int => (int) $assignment->branch_id)
+            ->all()));
+    }
+
     public function canExercisePermissions(): bool
     {
         return $this->is_active && $this->hasVerifiedEmail();

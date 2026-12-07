@@ -37,12 +37,18 @@ test('predefined roles get the approved module 04 permissions', function (string
     'general administrator: all but managing roles' => ['general_admin', [
         'clinic.update', 'branches.create', 'branches.update', 'branches.change_status',
         'users.view', 'users.manage', 'users.change_status', 'roles.view', 'roles.assign', 'audit.view',
+        'staff.view', 'staff.manage', 'staff.documents_view', 'staff.documents_manage',
+        'staff.commissions_view', 'staff.commissions_manage',
     ]],
-    'technical administrator: accounts, no role assignment' => ['technical_admin', [
+    'technical administrator: accounts, no role assignment, no staff' => ['technical_admin', [
         'users.view', 'users.manage', 'users.change_status', 'roles.view', 'audit.view',
     ]],
-    'branch administrator: edits its branch' => ['branch_admin', ['branches.update']],
-    'auditor: read only' => ['auditor', ['audit.view', 'roles.view', 'users.view']],
+    'branch administrator: its branch and its staff, no commissions' => ['branch_admin', [
+        'branches.update', 'staff.view', 'staff.manage', 'staff.documents_view', 'staff.documents_manage',
+    ]],
+    'clinical director: views staff (clinical permissions arrive later)' => ['clinical_director', ['staff.view']],
+    'accountant: views staff and commissions' => ['accountant', ['staff.view', 'staff.commissions_view']],
+    'auditor: read only' => ['auditor', ['audit.view', 'roles.view', 'users.view', 'staff.view', 'staff.commissions_view']],
     'dentist: none yet (no clinical access implied)' => ['dentist', []],
     'receptionist: none yet' => ['receptionist', []],
 ]);

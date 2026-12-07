@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\Employee;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\BranchAccess;
@@ -63,6 +64,7 @@ class HandleInertiaRequests extends Middleware
                     'manageUsers' => $user?->can('viewAny', User::class) ?? false,
                     'manageRoles' => $user?->can('viewAny', Role::class) ?? false,
                     'viewAudit' => $user?->can('viewAny', AuditLog::class) ?? false,
+                    'viewStaff' => $user?->can('viewAny', Employee::class) ?? false,
                 ],
             ],
             // Branch selector of the header (only for authenticated users).

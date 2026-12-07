@@ -4,6 +4,8 @@ use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Models\Employee;
+use App\Models\Professional;
 use App\Models\RoleAssignment;
 use App\Models\User;
 use App\Rules\Ruc;
@@ -53,6 +55,14 @@ test('demo data is fictitious and covers the states the interface shows', functi
         ->and($dentist->roleAssignments()->whereNull('branch_id')->exists())->toBeFalse()
         ->and($dentist->roleAssignments()->count())->toBe(2)
         ->and($reception->hasPermission(Permission::BranchesUpdate, $central))->toBeFalse();
+
+    // Staff (module 05): records linked to the dentist and reception accounts.
+    expect(Employee::query()->count())->toBe(3)
+        ->and(Professional::query()->count())->toBe(2)
+        ->and(Employee::query()->where('user_id', $dentist->id)->firstOrFail()->professional->schedules()->count())->toBe(2)
+        ->and(Employee::query()->where('is_active', false)->count())->toBe(1)
+        ->and($admin->can('viewAny', Employee::class))->toBeTrue()
+        ->and($dentist->can('viewAny', Employee::class))->toBeFalse();
 });
 
 test('the random password is printed once and lets the active accounts sign in', function () {

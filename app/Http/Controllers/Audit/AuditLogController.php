@@ -8,7 +8,9 @@ use App\Http\Requests\Audit\IndexAuditLogRequest;
 use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\Employee;
 use App\Models\Role;
+use App\Models\Specialty;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\Inertia;
@@ -65,7 +67,8 @@ class AuditLogController extends Controller
     private function subjectLabel(?Model $subject): ?string
     {
         return match (true) {
-            $subject instanceof User, $subject instanceof Branch, $subject instanceof Role => $subject->name,
+            $subject instanceof User, $subject instanceof Branch, $subject instanceof Role,
+            $subject instanceof Employee, $subject instanceof Specialty => $subject->name,
             $subject instanceof Clinic => $subject->trade_name,
             default => null,
         };

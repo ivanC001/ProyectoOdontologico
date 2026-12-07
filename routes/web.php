@@ -74,3 +74,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// Module 05 — staff and dentists.
+require __DIR__.'/staff.php';

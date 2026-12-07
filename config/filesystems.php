@@ -30,6 +30,15 @@ return [
 
     'disks' => [
 
+        // Module 05: staff documents (private, never served directly; downloads
+        // go through EmployeeDocumentController with authorization).
+        'staff' => [
+            'driver' => 'local',
+            'root' => storage_path('app/staff-private'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

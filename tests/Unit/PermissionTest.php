@@ -3,13 +3,16 @@
 use App\Enums\AuditEvent;
 use App\Enums\Permission;
 
-test('the module 04 catalog has exactly the administrative permissions', function () {
+test('the catalog has the permissions of modules 04 and 05', function () {
     expect(array_map(fn (Permission $permission) => $permission->value, Permission::cases()))->toBe([
         'clinic.update',
         'branches.create', 'branches.update', 'branches.change_status',
         'users.view', 'users.manage', 'users.change_status',
         'roles.view', 'roles.manage', 'roles.assign',
         'audit.view',
+        'staff.view', 'staff.manage',
+        'staff.documents_view', 'staff.documents_manage',
+        'staff.commissions_view', 'staff.commissions_manage',
     ]);
 });
 
@@ -22,10 +25,15 @@ test('every permission has a Spanish label, description and module, and a valid 
     }
 });
 
-test('only editing a branch can be granted per branch', function () {
+test('only editing a branch and the staff permissions can be granted per branch', function () {
     $scopable = array_values(array_filter(Permission::cases(), fn (Permission $permission) => $permission->isBranchScopable()));
 
-    expect($scopable)->toBe([Permission::BranchesUpdate]);
+    expect($scopable)->toBe([
+        Permission::BranchesUpdate,
+        Permission::StaffView, Permission::StaffManage,
+        Permission::StaffDocumentsView, Permission::StaffDocumentsManage,
+        Permission::StaffCommissionsView, Permission::StaffCommissionsManage,
+    ]);
 });
 
 test('unknown stored values are ignored and duplicates removed', function () {

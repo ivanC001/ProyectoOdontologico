@@ -5,8 +5,11 @@ namespace Database\Seeders;
 use App\Models\Branch;
 use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Models\Employee;
+use App\Models\Professional;
 use App\Models\Role;
 use App\Models\RoleAssignment;
+use App\Models\Specialty;
 use App\Models\User;
 use App\Rules\Ruc;
 use DateTimeInterface;
@@ -49,8 +52,10 @@ class DemoSeeder extends Seeder
         $accounts = DB::transaction(function () use ($password): array {
             $this->createClinic();
             [$central, $miraflores, $norte] = $this->createBranches();
+            $accounts = $this->createUsers($password, $central, $miraflores, $norte);
+            $this->createStaff($central, $miraflores);
 
-            return $this->createUsers($password, $central, $miraflores, $norte);
+            return $accounts;
         });
 
         $this->report($password, $accounts);
@@ -168,6 +173,49 @@ class DemoSeeder extends Seeder
     }
 
     /**
+     * Staff records (module 05): a dentist and a receptionist linked to their
+     * accounts, and an inactive professional. Fictitious documents and COP.
+     */
+    private function createStaff(Branch $central, Branch $miraflores): void
+    {
+        $general = Specialty::query()->create(['name' => 'Odontología general', 'is_active' => true]);
+        Specialty::query()->create(['name' => 'Ortodoncia', 'is_active' => true]);
+
+        $admin = User::query()->where('email', 'admin@'.self::EMAIL_DOMAIN)->firstOrFail();
+        $records = [
+            ['Odontología Demo', 'odontologia', 'Cirujano dentista', [$central, $miraflores], '00000001', true],
+            ['Recepción Demo', 'recepcion', 'Recepcionista', [$central], null, true],
+            ['Profesional Inactivo Demo', null, 'Cirujano dentista', [$miraflores], '00000003', false],
+        ];
+
+        foreach ($records as $index => [$name, $mailbox, $jobTitle, $branches, $cop, $active]) {
+            $employee = new Employee;
+            $employee->forceFill([
+                'name' => $name,
+                'document_type' => 'passport',
+                'document_number' => 'DEMO-STAFF-'.($index + 1),
+                'job_title' => $jobTitle,
+                'user_id' => $mailbox === null ? null : User::query()->where('email', $mailbox.'@'.self::EMAIL_DOMAIN)->value('id'),
+                'is_active' => $active,
+                'created_branch_id' => $central->id,
+                'created_by' => $admin->id,
+            ])->save();
+            $employee->branches()->attach(array_map(fn (Branch $branch): int => $branch->id, $branches));
+
+            if ($cop !== null) {
+                $professional = Professional::query()->create(['employee_id' => $employee->id, 'cop_number' => $cop]);
+                $professional->specialties()->attach($general);
+
+                // Inside each branch's schedule (Central inherits 08–13 and
+                // 15–20 on weekdays; Miraflores opens 09–18, Monday to Saturday).
+                foreach ($branches as $weekdayOffset => $branch) {
+                    $professional->schedules()->create(['branch_id' => $branch->id, 'weekday' => 1 + $weekdayOffset, 'opens_at' => '09:00', 'closes_at' => '13:00']);
+                }
+            }
+        }
+    }
+
+    /**
      * Assigns a predefined role (inserted by a migration) by key.
      */
     private function assignRole(User $user, string $roleKey, ?Branch $branch = null, ?User $assignedBy = null): void
@@ -216,5 +264,6 @@ class DemoSeeder extends Seeder
         $this->command->table(['Cuenta', 'Acceso a sucursales', 'Roles', 'Estado'], $accounts);
         $this->command->line('Contraseña de las cuentas activas: '.$password);
         $this->command->line('Se muestra solo esta vez y no se guarda en ningún archivo.');
+        $this->command->line('Personal: tres fichas ficticias (dos profesionales, una inactiva) y dos especialidades.');
     }
 }

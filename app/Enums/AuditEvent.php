@@ -28,6 +28,21 @@ enum AuditEvent: string
     case RoleAssigned = 'role.assigned';
     case RoleRevoked = 'role.revoked';
 
+    // Module 05 — staff. Values hold identifiers and dates only: never
+    // document numbers, absence reasons, document titles or percentages.
+    case StaffEmployeeCreated = 'staff.employee_created';
+    case StaffEmployeeUpdated = 'staff.employee_updated';
+    case StaffEmployeeStatusChanged = 'staff.employee_status_changed';
+    case StaffSpecialtySaved = 'staff.specialty_saved';
+    case StaffScheduleUpdated = 'staff.schedule_updated';
+    case StaffAbsenceRecorded = 'staff.absence_recorded';
+    case StaffAbsenceCancelled = 'staff.absence_cancelled';
+    case StaffDocumentUploaded = 'staff.document_uploaded';
+    case StaffDocumentDownloaded = 'staff.document_downloaded';
+    case StaffDocumentArchived = 'staff.document_archived';
+    case StaffCommissionSet = 'staff.commission_set';
+    case StaffCommissionEnded = 'staff.commission_ended';
+
     public function label(): string
     {
         return match ($this) {
@@ -47,6 +62,18 @@ enum AuditEvent: string
             self::RoleDeleted => 'Rol eliminado',
             self::RoleAssigned => 'Rol asignado',
             self::RoleRevoked => 'Rol revocado',
+            self::StaffEmployeeCreated => 'Ficha de personal creada',
+            self::StaffEmployeeUpdated => 'Ficha de personal actualizada',
+            self::StaffEmployeeStatusChanged => 'Estado de ficha de personal cambiado',
+            self::StaffSpecialtySaved => 'Especialidad guardada',
+            self::StaffScheduleUpdated => 'Horario profesional actualizado',
+            self::StaffAbsenceRecorded => 'Ausencia registrada',
+            self::StaffAbsenceCancelled => 'Ausencia cancelada',
+            self::StaffDocumentUploaded => 'Documento del personal cargado',
+            self::StaffDocumentDownloaded => 'Documento del personal descargado',
+            self::StaffDocumentArchived => 'Documento del personal archivado',
+            self::StaffCommissionSet => 'Comisión registrada',
+            self::StaffCommissionEnded => 'Comisión cerrada',
         };
     }
 

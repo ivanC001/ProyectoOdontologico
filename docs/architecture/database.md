@@ -55,6 +55,8 @@ Alternativa con una instalación existente: `.\database\postgres\setup-local.ps1
 
 **Módulo 04:** `roles` (`key` único y nulo para los personalizados, nombre único sin distinguir mayúsculas, `CHECK` de formato y no vacío); `role_permissions` (PK `role_id, permission`, `CHECK` de formato `modulo.accion`; sin tabla `permissions`, el catálogo es `App\Enums\Permission`); `role_assignments` (`branch_id` nulo = global, único `NULLS NOT DISTINCT`, `role_id` con `RESTRICT`); `audit_logs` (`jsonb` para valores, `inet`, `uuid`, claves foráneas con `RESTRICT`, triggers que rechazan UPDATE, DELETE y TRUNCATE); y una migración de datos con los 14 roles predeterminados. Ver `docs/modules/04-roles-permissions.md`.
 
+**Módulo 05:** `employees` (documento único por tipo y número, cuenta opcional y única, fechas civiles `DATE`, `CHECK` de tipo de documento y de fechas), `branch_employee`, `professionals` (COP único como texto), `specialties` (nombre único sin distinguir mayúsculas) y `professional_specialty`, `professional_schedules` (`TIME`, `CHECK` de día y rango), `employee_absences` (`timestamptz`, `CHECK` de rango y tipo, cancelación sin borrado), `employee_documents` (ruta privada, archivo sin borrado) y `professional_commissions` (`NUMERIC(5,2)` entre 0 y 100, vigencia con `DATE`). Claves foráneas con `RESTRICT`. Una migración de datos concede los permisos `staff.*` a los roles predeterminados. Ver `docs/modules/05-staff.md`.
+
 ## Convenciones
 
 - Tablas en plural y `snake_case`; columnas en inglés.

@@ -168,11 +168,12 @@ test('the owner role is immutable', function () {
 
 test('nobody edits a role that grants more than they hold', function () {
     $manager = userWithPermissions([Permission::RolesView, Permission::RolesManage, Permission::UsersView]);
-    $auditor = Role::query()->where('key', 'auditor')->firstOrFail();
+    $auditor = Role::query()->where('key', 'auditor')->with('permissions')->firstOrFail();
+    $before = $auditor->permissionList();
 
     $this->actingAs($manager)->put(route('roles.update', $auditor), ['permissions' => ['users.view']])->assertForbidden();
 
-    expect($auditor->fresh()->permissionList())->toHaveCount(3);
+    expect($auditor->fresh()->permissionList())->toBe($before);
 });
 
 test('a custom role without assignments is deleted; one in use or predefined is not', function () {

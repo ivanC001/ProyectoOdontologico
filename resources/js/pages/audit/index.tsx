@@ -47,6 +47,8 @@ const SUBJECT_LABELS: Record<string, string> = {
     branch: 'Sucursal',
     role: 'Rol',
     clinic: 'Clínica',
+    employee: 'Personal',
+    specialty: 'Especialidad',
 };
 
 /** Readable value of an audited attribute. */

@@ -35,6 +35,7 @@ import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
 import { index as rolesIndex } from '@/routes/roles';
+import { index as staffIndex } from '@/routes/staff';
 import { index as usersIndex } from '@/routes/users';
 import type { NavGroup } from '@/types';
 
@@ -74,8 +75,18 @@ export const adminNavigation: NavGroup[] = [
     {
         label: 'Operaciones',
         items: [
-            { title: 'Personal', icon: IdCard },
-            { title: 'Profesionales', icon: Stethoscope },
+            {
+                title: 'Personal',
+                icon: IdCard,
+                href: staffIndex(),
+                can: 'viewStaff',
+            },
+            {
+                title: 'Profesionales',
+                icon: Stethoscope,
+                href: staffIndex({ query: { kind: 'professional' } }),
+                can: 'viewStaff',
+            },
             { title: 'Consultorios', icon: DoorOpen },
             { title: 'Pacientes', icon: UserRound },
             { title: 'Agenda', icon: CalendarDays },

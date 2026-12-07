@@ -33,6 +33,15 @@ enum Permission: string
 
     case AuditView = 'audit.view';
 
+    // Module 05 — staff. "manage" includes "view" in StaffAccess; every staff
+    // permission can be granted for a single branch.
+    case StaffView = 'staff.view';
+    case StaffManage = 'staff.manage';
+    case StaffDocumentsView = 'staff.documents_view';
+    case StaffDocumentsManage = 'staff.documents_manage';
+    case StaffCommissionsView = 'staff.commissions_view';
+    case StaffCommissionsManage = 'staff.commissions_manage';
+
     /**
      * Short Spanish name shown in the role editor.
      */
@@ -50,6 +59,12 @@ enum Permission: string
             self::RolesManage => 'Crear y editar roles',
             self::RolesAssign => 'Asignar y revocar roles',
             self::AuditView => 'Ver la auditoría',
+            self::StaffView => 'Ver el personal',
+            self::StaffManage => 'Gestionar fichas del personal',
+            self::StaffDocumentsView => 'Ver documentos del personal',
+            self::StaffDocumentsManage => 'Gestionar documentos del personal',
+            self::StaffCommissionsView => 'Ver comisiones',
+            self::StaffCommissionsManage => 'Gestionar comisiones',
         };
     }
 
@@ -70,6 +85,12 @@ enum Permission: string
             self::RolesManage => 'Crear, editar y eliminar roles personalizados.',
             self::RolesAssign => 'Asignar y revocar roles a las cuentas del personal.',
             self::AuditView => 'Consultar el registro de auditoría (solo lectura).',
+            self::StaffView => 'Directorio y fichas laborales de las sucursales accesibles.',
+            self::StaffManage => 'Altas, edición y estado de fichas, horarios, ausencias y especialidades. Incluye ver.',
+            self::StaffDocumentsView => 'Consultar y descargar documentos privados del personal.',
+            self::StaffDocumentsManage => 'Cargar y archivar documentos del personal. Incluye ver.',
+            self::StaffCommissionsView => 'Consultar los porcentajes de comisión vigentes.',
+            self::StaffCommissionsManage => 'Registrar y cerrar comisiones. Incluye ver.',
         };
     }
 
@@ -85,6 +106,9 @@ enum Permission: string
             self::UsersView, self::UsersManage, self::UsersChangeStatus => 'Usuarios',
             self::RolesView, self::RolesManage, self::RolesAssign => 'Roles y permisos',
             self::AuditView => 'Auditoría',
+            self::StaffView, self::StaffManage,
+            self::StaffDocumentsView, self::StaffDocumentsManage,
+            self::StaffCommissionsView, self::StaffCommissionsManage => 'Personal',
         };
     }
 
@@ -95,7 +119,10 @@ enum Permission: string
     public function isBranchScopable(): bool
     {
         return match ($this) {
-            self::BranchesUpdate => true,
+            self::BranchesUpdate,
+            self::StaffView, self::StaffManage,
+            self::StaffDocumentsView, self::StaffDocumentsManage,
+            self::StaffCommissionsView, self::StaffCommissionsManage => true,
             default => false,
         };
     }
