@@ -15,14 +15,18 @@ Reemplazar la regla transitoria `SYSTEM_ADMIN_EMAILS` (ADR 0007) por roles combi
 - Reglas contra el escalamiento, dominancia sobre cuentas y protección del último propietario.
 - Auditoría de los cambios administrativos de los módulos 01–04 y visor de solo lectura.
 - Comando `app:assign-role` para nombrar al primer propietario o recuperarse si no queda ninguno.
-- Páginas mínimas `roles/index`, `roles/form` y `audit/index`, con las props definitivas.
+- Vistas, que por pedido del usuario implementó Claude Code (excepción puntual al ADR 0008):
+    - Listado y editor de roles.
+    - Visor de auditoría con filtros y detalle.
+    - Tarjeta "Roles" en la ficha de usuario, con modo de solo lectura.
+    - Sede principal condicionada a `canDesignateMain`.
+    - Entradas del menú.
 
 **Excluido**
 
 - **Permisos de módulos futuros**, por ejemplo `staff.*` del módulo 05: los añade cada módulo.
 - **Rol de paciente:** pertenece al portal, módulo 21.
 - **Auditoría de accesos:** inicio de sesión, intentos fallidos, 2FA, recuperación de contraseña e intentos denegados.
-- **Diseño visual de las páginas:** lo hace Codex (ver "Pendiente para las vistas" en `docs/frontend/README.md`).
 - **Roles en el formulario de invitación:** se asignan desde la ficha, una vez creada la cuenta.
 
 ## Modelo de datos
@@ -146,17 +150,17 @@ php artisan app:assign-role <correo> owner
 
 ## Criterios de aceptación
 
-| Criterio                                                                                        | Estado                         |
-| ----------------------------------------------------------------------------------------------- | ------------------------------ |
-| Catálogo de permisos, roles predeterminados y personalizados                                    | ✅                             |
-| Asignación global o por sucursal, combinable, con revocación                                    | ✅                             |
-| Denegar por defecto; la administración no implica acceso clínico                                | ✅                             |
-| Impedir el escalamiento (inclusión de permisos, dominancia, autoasignación, último propietario) | ✅                             |
-| `SYSTEM_ADMIN_EMAILS` reemplazado en Policies, pruebas, seeder y documentación                  | ✅                             |
-| Auditoría de los cambios administrativos de los módulos 01–04, solo de inserción, con visor     | ✅                             |
-| Pruebas negativas por sucursal                                                                  | ✅                             |
-| Pruebas, Pint, Larastan, TypeScript, lint y build                                               | ✅ (ver el informe del módulo) |
-| Interfaz en español, accesible y responsive                                                     | ⏳ Diseño a cargo de Codex     |
+| Criterio                                                                                        | Estado                                         |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Catálogo de permisos, roles predeterminados y personalizados                                    | ✅                                             |
+| Asignación global o por sucursal, combinable, con revocación                                    | ✅                                             |
+| Denegar por defecto; la administración no implica acceso clínico                                | ✅                                             |
+| Impedir el escalamiento (inclusión de permisos, dominancia, autoasignación, último propietario) | ✅                                             |
+| `SYSTEM_ADMIN_EMAILS` reemplazado en Policies, pruebas, seeder y documentación                  | ✅                                             |
+| Auditoría de los cambios administrativos de los módulos 01–04, solo de inserción, con visor     | ✅                                             |
+| Pruebas negativas por sucursal                                                                  | ✅                                             |
+| Pruebas, Pint, Larastan, TypeScript, lint y build                                               | ✅ (ver el informe del módulo)                 |
+| Interfaz en español, accesible y responsive                                                     | ✅ (revisión visual en el navegador pendiente) |
 
 ## Riesgos y trabajo pendiente
 

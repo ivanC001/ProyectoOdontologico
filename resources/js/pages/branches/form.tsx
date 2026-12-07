@@ -3,6 +3,7 @@ import { CalendarClock, Copy, Info, Lock, MapPin, Power } from 'lucide-react';
 import { useState } from 'react';
 import ConfirmDialog from '@/components/shared/confirm-dialog';
 import FormField from '@/components/shared/form-field';
+import InputError from '@/components/input-error';
 import PageContainer from '@/components/shared/page-container';
 import PageHeader from '@/components/shared/page-header';
 import ScheduleSummary from '@/components/shared/schedule-summary';
@@ -41,6 +42,8 @@ type Props = {
     otherBranches: BranchOption[];
     canUpdate: boolean;
     canChangeStatus: boolean;
+    /** Designating the main branch requires the global edit permission. */
+    canDesignateMain: boolean;
     isFirstBranch: boolean;
 };
 
@@ -51,6 +54,7 @@ export default function BranchForm({
     otherBranches,
     canUpdate,
     canChangeStatus,
+    canDesignateMain,
     isFirstBranch,
 }: Props) {
     const [inheritsSchedule, setInheritsSchedule] = useState(
@@ -364,9 +368,16 @@ export default function BranchForm({
                                                     branch?.is_main ?? false
                                                 }
                                                 disabled={
-                                                    branch?.is_main ?? false
+                                                    (branch?.is_main ??
+                                                        false) ||
+                                                    !canDesignateMain
                                                 }
                                                 aria-describedby="is_main-hint"
+                                                aria-invalid={
+                                                    errors.is_main
+                                                        ? true
+                                                        : undefined
+                                                }
                                             />
                                             <div className="grid gap-1">
                                                 <Label htmlFor="is_main">
@@ -380,8 +391,13 @@ export default function BranchForm({
                                                 >
                                                     {branch?.is_main
                                                         ? 'Para cambiarla, designa otra sucursal como sede principal.'
-                                                        : 'La sede principal actual dejará de serlo.'}
+                                                        : canDesignateMain
+                                                          ? 'La sede principal actual dejará de serlo.'
+                                                          : 'Solo la administración general puede designar la sede principal.'}
                                                 </p>
+                                                <InputError
+                                                    message={errors.is_main}
+                                                />
                                             </div>
                                         </div>
                                     )}

@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Plus, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Lock, Plus, ShieldCheck } from 'lucide-react';
 import EmptyState from '@/components/shared/empty-state';
 import PageContainer from '@/components/shared/page-container';
 import PageHeader from '@/components/shared/page-header';
@@ -17,14 +17,24 @@ import {
 import { create, index, show } from '@/routes/roles';
 import type { RoleListItem } from '@/types';
 
-/**
- * Minimal page created by the backend (module 04) with the final props and
- * routes. The visual design is done by the views agent (ADR 0008).
- */
 type Props = {
     roles: RoleListItem[];
     canCreate: boolean;
 };
+
+function permissionsLabel(role: RoleListItem): string {
+    if (role.permissions_count === 0) {
+        return 'Sin permisos todavía';
+    }
+
+    return role.permissions_count === 1
+        ? '1 permiso'
+        : `${role.permissions_count} permisos`;
+}
+
+function usersLabel(role: RoleListItem): string {
+    return role.users_count === 1 ? '1 cuenta' : `${role.users_count} cuentas`;
+}
 
 export default function RolesIndex({ roles, canCreate }: Props) {
     const newRoleButton = canCreate && (
@@ -43,7 +53,7 @@ export default function RolesIndex({ roles, canCreate }: Props) {
             <PageContainer>
                 <PageHeader
                     title="Roles y permisos"
-                    description="Cada rol agrupa permisos. Se asigna a una cuenta de forma global o para una sucursal."
+                    description="Cada rol agrupa permisos. Se asigna desde la ficha de cada cuenta, para todas las sucursales o para una sola."
                     actions={newRoleButton}
                 />
 
@@ -55,46 +65,76 @@ export default function RolesIndex({ roles, canCreate }: Props) {
                         action={newRoleButton}
                     />
                 ) : (
-                    <Card className="gap-0 py-0 shadow-card">
+                    // Columns adapt to the card width (container queries).
+                    <Card className="@container gap-0 py-0 shadow-card">
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead>Rol</TableHead>
-                                    <TableHead>Tipo</TableHead>
-                                    <TableHead>Permisos</TableHead>
-                                    <TableHead>Usuarios</TableHead>
+                                    <TableHead className="pl-6">Rol</TableHead>
+                                    <TableHead className="hidden @xl:table-cell">
+                                        Tipo
+                                    </TableHead>
+                                    <TableHead className="hidden @2xl:table-cell">
+                                        Permisos
+                                    </TableHead>
+                                    <TableHead>Cuentas</TableHead>
+                                    <TableHead className="w-10">
+                                        <span className="sr-only">Abrir</span>
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {roles.map((role) => (
-                                    <TableRow key={role.id}>
-                                        <TableCell>
+                                    <TableRow
+                                        key={role.id}
+                                        className="relative"
+                                    >
+                                        <TableCell className="pl-6 whitespace-normal">
                                             <Link
                                                 href={show(role.id)}
-                                                className="font-medium hover:underline"
+                                                className="flex items-center gap-2 font-medium after:absolute after:inset-0 hover:underline"
                                             >
                                                 {role.name}
+                                                {role.is_owner && (
+                                                    <Lock
+                                                        className="size-3.5 text-muted-foreground"
+                                                        aria-label="Protegido"
+                                                    />
+                                                )}
                                             </Link>
                                             {role.description && (
                                                 <div className="text-xs text-muted-foreground">
                                                     {role.description}
                                                 </div>
                                             )}
+                                            <div className="mt-1 text-xs text-muted-foreground @2xl:hidden">
+                                                {permissionsLabel(role)}
+                                                <span className="@xl:hidden">
+                                                    {' · '}
+                                                    {role.is_system
+                                                        ? 'Predeterminado'
+                                                        : 'Personalizado'}
+                                                </span>
+                                            </div>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @xl:table-cell">
                                             <Badge variant="outline">
                                                 {role.is_system
                                                     ? 'Predeterminado'
                                                     : 'Personalizado'}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell>
-                                            {role.permissions_count === 0
-                                                ? 'Sin permisos todavía'
-                                                : role.permissions_count}
+                                        <TableCell className="hidden @2xl:table-cell">
+                                            {permissionsLabel(role)}
                                         </TableCell>
                                         <TableCell>
-                                            {role.users_count}
+                                            {usersLabel(role)}
+                                        </TableCell>
+                                        <TableCell>
+                                            <ChevronRight
+                                                className="size-4 text-muted-foreground"
+                                                aria-hidden="true"
+                                            />
                                         </TableCell>
                                     </TableRow>
                                 ))}

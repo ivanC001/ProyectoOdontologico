@@ -31,8 +31,10 @@ import {
     Warehouse,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
+import { index as rolesIndex } from '@/routes/roles';
 import { index as usersIndex } from '@/routes/users';
 import type { NavGroup } from '@/types';
 
@@ -61,7 +63,12 @@ export const adminNavigation: NavGroup[] = [
                 href: usersIndex(),
                 can: 'manageUsers',
             },
-            { title: 'Roles y permisos', icon: ShieldCheck },
+            {
+                title: 'Roles y permisos',
+                icon: ShieldCheck,
+                href: rolesIndex(),
+                can: 'manageRoles',
+            },
         ],
     },
     {
@@ -121,7 +128,12 @@ export const adminNavigation: NavGroup[] = [
         label: 'Sistema',
         items: [
             { title: 'Configuración', icon: Settings },
-            { title: 'Auditoría', icon: ScrollText },
+            {
+                title: 'Auditoría',
+                icon: ScrollText,
+                href: auditIndex(),
+                can: 'viewAudit',
+            },
         ],
     },
 ];

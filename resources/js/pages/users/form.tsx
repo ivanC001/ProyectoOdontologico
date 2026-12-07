@@ -1,11 +1,19 @@
 import { Form, Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { Info, MailPlus, MapPinned, Power, UserRound } from 'lucide-react';
+import {
+    Info,
+    Lock,
+    MailPlus,
+    MapPinned,
+    Power,
+    UserRound,
+} from 'lucide-react';
 import { useState } from 'react';
 import ConfirmDialog from '@/components/shared/confirm-dialog';
 import FormField from '@/components/shared/form-field';
 import InputError from '@/components/input-error';
 import PageContainer from '@/components/shared/page-container';
 import PageHeader from '@/components/shared/page-header';
+import RoleAssignmentsCard from '@/components/users/role-assignments-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,7 +33,12 @@ import { index as branchesIndex } from '@/routes/branches';
 import { index, show, store, update } from '@/routes/users';
 import { store as resendInvitation } from '@/routes/users/invitation';
 import { update as updateStatus } from '@/routes/users/status';
-import type { ManagedUserDetail } from '@/types';
+import type {
+    AssignableRole,
+    AssignmentBranch,
+    ManagedUserDetail,
+    UserRoleAssignment,
+} from '@/types';
 
 type BranchChoice = {
     id: number;
@@ -37,15 +50,26 @@ type BranchChoice = {
 type Props = {
     user: ManagedUserDetail | null;
     branches: BranchChoice[];
+    /** False for read-only viewers and for accounts with more permissions. */
+    canUpdate: boolean;
     canChangeStatus: boolean;
     canResendInvitation: boolean;
+    roleAssignments: UserRoleAssignment[];
+    assignableRoles: AssignableRole[];
+    assignmentBranches: AssignmentBranch[];
+    canAssign: boolean;
 };
 
 export default function UserForm({
     user,
     branches,
+    canUpdate,
     canChangeStatus,
     canResendInvitation,
+    roleAssignments,
+    assignableRoles,
+    assignmentBranches,
+    canAssign,
 }: Props) {
     const format = useRegionalFormat();
     const [allBranches, setAllBranches] = useState(user?.all_branches ?? false);
@@ -201,8 +225,21 @@ export default function UserForm({
                         <Info aria-hidden="true" />
                         <AlertTitle>Esta es tu cuenta</AlertTitle>
                         <AlertDescription>
-                            No puedes desactivarla. Tu contraseña y el doble
-                            factor se gestionan en Preferencias personales.
+                            No puedes desactivarla ni cambiar tus propios roles.
+                            Tu contraseña y el doble factor se gestionan en
+                            Preferencias personales.
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {user && !canUpdate && (
+                    <Alert role="status">
+                        <Lock aria-hidden="true" />
+                        <AlertTitle>Solo lectura</AlertTitle>
+                        <AlertDescription>
+                            No puedes modificar esta cuenta: no tienes permiso
+                            para editar cuentas o esta cuenta tiene permisos que
+                            tú no tienes.
                         </AlertDescription>
                     </Alert>
                 )}
@@ -214,7 +251,10 @@ export default function UserForm({
                     className="grid gap-6"
                 >
                     {({ processing, errors }) => (
-                        <fieldset disabled={processing} className="grid gap-6">
+                        <fieldset
+                            disabled={processing || !canUpdate}
+                            className="grid gap-6"
+                        >
                             <legend className="sr-only">
                                 Datos del usuario
                             </legend>
@@ -449,21 +489,34 @@ export default function UserForm({
                                 </Card>
                             )}
 
-                            <div className="flex justify-end">
-                                <Button
-                                    type="submit"
-                                    size="lg"
-                                    data-test="save-user-button"
-                                >
-                                    {processing && <Spinner />}
-                                    {user
-                                        ? 'Guardar cambios'
-                                        : 'Enviar invitación'}
-                                </Button>
-                            </div>
+                            {canUpdate && (
+                                <div className="flex justify-end">
+                                    <Button
+                                        type="submit"
+                                        size="lg"
+                                        data-test="save-user-button"
+                                    >
+                                        {processing && <Spinner />}
+                                        {user
+                                            ? 'Guardar cambios'
+                                            : 'Enviar invitación'}
+                                    </Button>
+                                </div>
+                            )}
                         </fieldset>
                     )}
                 </Form>
+
+                {user && (
+                    <RoleAssignmentsCard
+                        userId={user.id}
+                        userName={user.name}
+                        assignments={roleAssignments}
+                        assignableRoles={assignableRoles}
+                        assignmentBranches={assignmentBranches}
+                        canAssign={canAssign}
+                    />
+                )}
             </PageContainer>
         </>
     );
