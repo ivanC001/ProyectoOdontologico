@@ -69,6 +69,7 @@ export default function ResourceFiltersForm({
                         type="submit"
                         variant="outline"
                         disabled={processing}
+                        className="min-h-10"
                     >
                         Filtrar
                     </Button>

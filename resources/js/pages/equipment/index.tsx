@@ -75,17 +75,25 @@ export default function EquipmentIndex({
                         action={newEquipmentButton}
                     />
                 ) : (
-                    <Card className="gap-0 py-0 shadow-card">
+                    <Card className="@container gap-0 py-0 shadow-card">
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className="px-4">
+                                    <TableHead className="hidden px-4 @xl:table-cell">
                                         Código
                                     </TableHead>
-                                    <TableHead>Nombre</TableHead>
-                                    <TableHead>Tipo</TableHead>
-                                    <TableHead>Ubicación</TableHead>
-                                    <TableHead>Próximo mantenimiento</TableHead>
+                                    <TableHead className="px-4 @xl:px-2">
+                                        Nombre
+                                    </TableHead>
+                                    <TableHead className="hidden @2xl:table-cell">
+                                        Tipo
+                                    </TableHead>
+                                    <TableHead className="hidden @2xl:table-cell">
+                                        Ubicación
+                                    </TableHead>
+                                    <TableHead className="hidden @3xl:table-cell">
+                                        Próximo mantenimiento
+                                    </TableHead>
                                     <TableHead>Estado</TableHead>
                                     <TableHead className="w-10">
                                         <span className="sr-only">Abrir</span>
@@ -102,11 +110,14 @@ export default function EquipmentIndex({
                                                 : 'text-muted-foreground'
                                         }
                                     >
-                                        <TableCell className="px-4 font-mono text-xs">
+                                        <TableCell className="hidden px-4 font-mono text-xs @xl:table-cell">
                                             {item.code}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="px-4 @xl:px-2">
                                             <div className="flex flex-wrap items-center gap-2">
+                                                <span className="font-mono text-xs text-muted-foreground @xl:hidden">
+                                                    {item.code}
+                                                </span>
                                                 <Link
                                                     href={show(item.id)}
                                                     className="font-medium hover:underline"
@@ -124,12 +135,26 @@ export default function EquipmentIndex({
                                                     Serie: {item.serial_number}
                                                 </p>
                                             )}
+                                            <p className="text-xs text-muted-foreground @2xl:hidden">
+                                                {item.kind_label} ·{' '}
+                                                {item.room ?? 'Portátil'}
+                                            </p>
+                                            {item.next_due_on && (
+                                                <p className="text-xs text-muted-foreground @3xl:hidden">
+                                                    Próximo mantenimiento:{' '}
+                                                    {format.civilDate(
+                                                        item.next_due_on,
+                                                    )}
+                                                </p>
+                                            )}
                                         </TableCell>
-                                        <TableCell>{item.kind_label}</TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @2xl:table-cell">
+                                            {item.kind_label}
+                                        </TableCell>
+                                        <TableCell className="hidden @2xl:table-cell">
                                             {item.room ?? 'Portátil'}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @3xl:table-cell">
                                             {item.next_due_on
                                                 ? format.civilDate(
                                                       item.next_due_on,

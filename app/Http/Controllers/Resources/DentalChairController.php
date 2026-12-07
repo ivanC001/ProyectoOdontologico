@@ -16,7 +16,7 @@ class DentalChairController extends Controller
     {
         $chair = $saveDentalChair->handle($request->user(), $room, null, $request->chairData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Sillón {$chair->name} registrado."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Sillón registrado: {$chair->name}."]);
 
         return to_route('rooms.show', $room);
     }

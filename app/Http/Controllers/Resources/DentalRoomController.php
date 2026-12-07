@@ -89,7 +89,7 @@ class DentalRoomController extends Controller
     {
         $room = $saveDentalRoom->handle($request->user(), $request->branch(), null, $request->roomData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Consultorio {$room->name} registrado."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Consultorio registrado: {$room->name}."]);
 
         return to_route('rooms.show', $room);
     }

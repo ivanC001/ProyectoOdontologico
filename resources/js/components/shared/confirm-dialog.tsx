@@ -18,6 +18,8 @@ type Props = {
     title: string;
     description: ReactNode;
     confirmLabel: string;
+    /** Label of the button that closes without acting (default "Cancelar"). */
+    cancelLabel?: string;
     destructive?: boolean;
     processing?: boolean;
     /** Receives a callback that closes the dialog. */
@@ -32,6 +34,7 @@ export default function ConfirmDialog({
     title,
     description,
     confirmLabel,
+    cancelLabel = 'Cancelar',
     destructive = false,
     processing = false,
     onConfirm,
@@ -46,7 +49,7 @@ export default function ConfirmDialog({
                 <DialogDescription>{description}</DialogDescription>
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>
-                        <Button variant="secondary">Cancelar</Button>
+                        <Button variant="secondary">{cancelLabel}</Button>
                     </DialogClose>
                     <Button
                         variant={destructive ? 'destructive' : 'default'}

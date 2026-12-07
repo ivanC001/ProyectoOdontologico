@@ -71,13 +71,22 @@ export default function ResourceBlocksCard({
                     Bloqueos
                 </CardTitle>
                 <CardDescription>
-                    Periodos en los que no se puede reservar. Horas en{' '}
-                    {format.regional.timezone}; el fin no está incluido.
+                    Periodos en los que no se puede reservar. Las horas son las
+                    de la clínica ({format.regional.timezone}) y el fin no está
+                    incluido.
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
                 {canUpdate && (
                     <Form
+                        // Remount when the list changes (a block registered or
+                        // cancelled) so a previous overlap error does not linger.
+                        key={blocks
+                            .map(
+                                (block) =>
+                                    `${block.id}:${block.cancelled_at ?? ''}`,
+                            )
+                            .join(',')}
                         {...form}
                         options={{ preserveScroll: true }}
                         resetOnSuccess
@@ -244,6 +253,7 @@ export default function ResourceBlocksCard({
                                         title="¿Cancelar el bloqueo?"
                                         description="El periodo volverá a estar disponible. El bloqueo se conserva en el historial."
                                         confirmLabel="Cancelar bloqueo"
+                                        cancelLabel="Mantener bloqueo"
                                         destructive
                                         processing={busy}
                                         onConfirm={(close) =>

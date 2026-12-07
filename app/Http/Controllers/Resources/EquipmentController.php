@@ -81,7 +81,7 @@ class EquipmentController extends Controller
     {
         $equipment = $saveEquipment->handle($request->user(), $request->branch(), null, $request->equipmentData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Equipo {$equipment->name} registrado."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Equipo registrado: {$equipment->name}."]);
 
         return to_route('equipment.show', $equipment);
     }

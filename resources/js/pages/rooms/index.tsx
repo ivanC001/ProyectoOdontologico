@@ -22,6 +22,11 @@ import type {
     RoomListItem,
 } from '@/types';
 
+/** "1 de 2 sillones": active chairs out of all chairs. */
+function capacityLabel(room: RoomListItem): string {
+    return `${room.capacity} de ${room.chairs_count} ${room.chairs_count === 1 ? 'sillón' : 'sillones'}`;
+}
+
 type Props = {
     rooms: RoomListItem[];
     branches: ResourceBranchOption[];
@@ -73,16 +78,22 @@ export default function RoomsIndex({
                         action={newRoomButton}
                     />
                 ) : (
-                    <Card className="gap-0 py-0 shadow-card">
+                    <Card className="@container gap-0 py-0 shadow-card">
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className="px-4">
+                                    <TableHead className="hidden px-4 @xl:table-cell">
                                         Código
                                     </TableHead>
-                                    <TableHead>Nombre</TableHead>
-                                    <TableHead>Capacidad</TableHead>
-                                    <TableHead>Bloqueos vigentes</TableHead>
+                                    <TableHead className="px-4 @xl:px-2">
+                                        Nombre
+                                    </TableHead>
+                                    <TableHead className="hidden @lg:table-cell">
+                                        Capacidad
+                                    </TableHead>
+                                    <TableHead className="hidden @2xl:table-cell">
+                                        Bloqueos vigentes
+                                    </TableHead>
                                     <TableHead>Estado</TableHead>
                                     <TableHead className="w-10">
                                         <span className="sr-only">Abrir</span>
@@ -99,10 +110,13 @@ export default function RoomsIndex({
                                                 : 'text-muted-foreground'
                                         }
                                     >
-                                        <TableCell className="px-4 font-mono text-xs">
+                                        <TableCell className="hidden px-4 font-mono text-xs @xl:table-cell">
                                             {room.code}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="px-4 @xl:px-2">
+                                            <span className="mr-2 font-mono text-xs text-muted-foreground @xl:hidden">
+                                                {room.code}
+                                            </span>
                                             <Link
                                                 href={show(room.id)}
                                                 className="font-medium hover:underline"
@@ -114,15 +128,22 @@ export default function RoomsIndex({
                                                     {room.description}
                                                 </p>
                                             )}
+                                            <p className="text-xs text-muted-foreground @lg:hidden">
+                                                {capacityLabel(room)}
+                                            </p>
+                                            {room.current_blocks_count > 0 && (
+                                                <p className="text-xs text-muted-foreground @2xl:hidden">
+                                                    {room.current_blocks_count ===
+                                                    1
+                                                        ? '1 bloqueo vigente'
+                                                        : `${room.current_blocks_count} bloqueos vigentes`}
+                                                </p>
+                                            )}
                                         </TableCell>
-                                        <TableCell>
-                                            {room.capacity} de{' '}
-                                            {room.chairs_count}{' '}
-                                            {room.chairs_count === 1
-                                                ? 'sillón'
-                                                : 'sillones'}
+                                        <TableCell className="hidden @lg:table-cell">
+                                            {capacityLabel(room)}
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden @2xl:table-cell">
                                             {room.current_blocks_count > 0 ? (
                                                 <Badge variant="outline">
                                                     {room.current_blocks_count}
