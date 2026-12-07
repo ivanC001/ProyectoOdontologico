@@ -36,7 +36,7 @@ export default function StaffDocumentsPanel({
                     <CardHeader>
                         <CardTitle>Agregar documento</CardTitle>
                         <CardDescription>
-                            Archivo privado. Admite PDF, JPG o PNG de hasta 5
+                            Archivo privado. Admite PDF, JPG o PNG de hasta 2
                             MB.
                         </CardDescription>
                     </CardHeader>
