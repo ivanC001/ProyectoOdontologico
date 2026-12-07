@@ -12,6 +12,7 @@ use App\Models\DentalChair;
 use App\Models\DentalRoom;
 use App\Models\Employee;
 use App\Models\Equipment;
+use App\Models\Patient;
 use App\Models\Role;
 use App\Models\Specialty;
 use App\Models\User;
@@ -74,6 +75,9 @@ class AuditLogController extends Controller
             $subject instanceof Employee, $subject instanceof Specialty,
             $subject instanceof DentalRoom, $subject instanceof DentalChair, $subject instanceof Equipment => $subject->name,
             $subject instanceof Clinic => $subject->trade_name,
+            // The code, not the name: the audit viewer is open to roles
+            // without patient permissions.
+            $subject instanceof Patient => $subject->code,
             default => null,
         };
     }

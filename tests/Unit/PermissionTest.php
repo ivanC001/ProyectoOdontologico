@@ -3,7 +3,7 @@
 use App\Enums\AuditEvent;
 use App\Enums\Permission;
 
-test('the catalog has the permissions of modules 04, 05 and 06', function () {
+test('the catalog has the permissions of modules 04 to 07', function () {
     expect(array_map(fn (Permission $permission) => $permission->value, Permission::cases()))->toBe([
         'clinic.update',
         'branches.create', 'branches.update', 'branches.change_status',
@@ -14,6 +14,7 @@ test('the catalog has the permissions of modules 04, 05 and 06', function () {
         'staff.documents_view', 'staff.documents_manage',
         'staff.commissions_view', 'staff.commissions_manage',
         'resources.view', 'resources.manage',
+        'patients.view', 'patients.manage', 'patients.merge',
     ]);
 });
 
@@ -26,7 +27,7 @@ test('every permission has a Spanish label, description and module, and a valid 
     }
 });
 
-test('only editing a branch, staff and resources permissions can be granted per branch', function () {
+test('only editing a branch, staff, resources and patient (not merging) permissions can be granted per branch', function () {
     $scopable = array_values(array_filter(Permission::cases(), fn (Permission $permission) => $permission->isBranchScopable()));
 
     expect($scopable)->toBe([
@@ -35,6 +36,7 @@ test('only editing a branch, staff and resources permissions can be granted per 
         Permission::StaffDocumentsView, Permission::StaffDocumentsManage,
         Permission::StaffCommissionsView, Permission::StaffCommissionsManage,
         Permission::ResourcesView, Permission::ResourcesManage,
+        Permission::PatientsView, Permission::PatientsManage,
     ]);
 });
 

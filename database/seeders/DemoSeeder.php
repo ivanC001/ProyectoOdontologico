@@ -10,6 +10,12 @@ use App\Models\DentalRoom;
 use App\Models\Employee;
 use App\Models\Equipment;
 use App\Models\MaintenanceRecord;
+use App\Models\Patient;
+use App\Models\PatientContact;
+use App\Models\PatientGuardian;
+use App\Models\PatientIdentifier;
+use App\Models\PatientMergeRecord;
+use App\Models\PatientPreference;
 use App\Models\Professional;
 use App\Models\ResourceBlock;
 use App\Models\Role;
@@ -27,7 +33,7 @@ use RuntimeException;
 
 /**
  * Fictitious data to preview and develop the interface (clinic, branches,
- * schedules, staff accounts, rooms and equipment). Development only: it refuses to run outside
+ * schedules, staff accounts, rooms, equipment and patients). Development only: it refuses to run outside
  * the local and testing environments and on a database that already has a
  * clinic, branches or demo accounts.
  *
@@ -61,6 +67,7 @@ class DemoSeeder extends Seeder
             $accounts = $this->createUsers($password, $central, $miraflores, $norte);
             $this->createStaff($central, $miraflores);
             $this->createResources($central, $miraflores);
+            $this->createPatients($central, $miraflores);
 
             return $accounts;
         });
@@ -302,6 +309,72 @@ class DemoSeeder extends Seeder
     }
 
     /**
+     * Patients (module 07): adults, a minor with a representative and one
+     * without, a pair of possible duplicates and a record already merged.
+     * Names, documents ("DEMO…" or 00000000), phones (000…) and e-mails
+     * (demo.test) are obviously fictitious.
+     */
+    private function createPatients(Branch $central, Branch $miraflores): void
+    {
+        $adminId = User::query()->where('email', 'admin@'.self::EMAIL_DOMAIN)->value('id');
+        $today = Patient::today();
+
+        $create = function (array $attributes, ?array $document = null) use ($adminId, $central): Patient {
+            $patient = new Patient;
+            $patient->forceFill([
+                'code' => Patient::nextCode(),
+                'maternal_surname' => null,
+                'registered_branch_id' => $central->id,
+                'created_by' => $adminId,
+                'updated_by' => $adminId,
+                ...$attributes,
+            ])->save();
+
+            if ($document !== null) {
+                $identifier = new PatientIdentifier;
+                $identifier->forceFill(['patient_id' => $patient->id, 'type' => $document[0], 'number' => $document[1], 'is_primary' => true, 'created_by' => $adminId])->save();
+            }
+
+            return $patient;
+        };
+
+        $ana = $create(['given_names' => 'Ana Lucía', 'paternal_surname' => 'Demo', 'maternal_surname' => 'Ficticia', 'birth_date' => '1988-03-14', 'sex' => 'female', 'phone' => '(01) 000 0001', 'email' => 'ana.paciente@'.self::EMAIL_DOMAIN, 'address' => 'Av. Ejemplo 100, Cercado de Lima', 'ubigeo' => '150101'], ['dni', '00000000']);
+        $create(['given_names' => 'Luis Alberto', 'paternal_surname' => 'Prueba', 'maternal_surname' => 'Ejemplo', 'birth_date' => '1975-11-02', 'sex' => 'male', 'phone' => '(01) 000 0002', 'registered_branch_id' => $miraflores->id], ['passport', 'DEMOPAC02']);
+        $sofia = $create(['given_names' => 'Sofía', 'paternal_surname' => 'Demo', 'maternal_surname' => 'Prueba', 'birth_date' => $today->subYears(9)->subMonths(2)->toDateString(), 'sex' => 'female']);
+        $create(['given_names' => 'Mateo', 'paternal_surname' => 'Ejemplo', 'maternal_surname' => 'Demo', 'birth_date' => $today->subYears(15)->toDateString(), 'sex' => 'male', 'phone' => '(01) 000 0004']);
+        $create(['given_names' => 'María Elena', 'paternal_surname' => 'Ejemplo', 'maternal_surname' => 'Prueba', 'birth_date' => '1992-07-30', 'sex' => 'female', 'email' => 'maria.paciente@'.self::EMAIL_DOMAIN], ['ce', 'DEMO000005']);
+
+        // Possible duplicates (same birth date, surname, first name and phone).
+        $create(['given_names' => 'José', 'paternal_surname' => 'Prueba', 'maternal_surname' => 'Demo', 'birth_date' => '1980-06-20', 'sex' => 'male', 'phone' => '(01) 000 0006'], ['passport', 'DEMOPAC06']);
+        $create(['given_names' => 'Jose', 'paternal_surname' => 'Prueba', 'birth_date' => '1980-06-20', 'phone' => '(01) 000 0006', 'registered_branch_id' => $miraflores->id]);
+
+        // A duplicate already merged.
+        $rosa = $create(['given_names' => 'Rosa', 'paternal_surname' => 'Demo', 'maternal_surname' => 'Ejemplo', 'birth_date' => '1969-01-25', 'sex' => 'female', 'phone' => '(01) 000 0008'], ['passport', 'DEMOPAC08']);
+        $mergedAt = now()->subDays(3);
+        $merged = $create(['given_names' => 'Rosa', 'paternal_surname' => 'Demo', 'birth_date' => '1969-01-25', 'merged_into_id' => $rosa->id, 'merged_at' => $mergedAt]);
+        $record = new PatientMergeRecord;
+        $record->forceFill([
+            'source_patient_id' => $merged->id,
+            'target_patient_id' => $rosa->id,
+            'branch_id' => $central->id,
+            'performed_by' => $adminId,
+            'reason' => 'Registro duplicado de demostración.',
+            'moved' => ['identifiers' => [], 'contacts' => [], 'guardians' => [], 'preferences' => false],
+            'filled' => [],
+            'occurred_at' => $mergedAt,
+        ])->save();
+
+        $contact = new PatientContact;
+        $contact->forceFill(['patient_id' => $ana->id, 'name' => 'Carlos Demo Ficticio', 'relationship' => 'Esposo', 'phone' => '(01) 000 0011', 'is_emergency' => true, 'created_by' => $adminId])->save();
+
+        $guardian = new PatientGuardian;
+        $guardian->forceFill(['patient_id' => $sofia->id, 'name' => 'Ana Lucía Demo Ficticia', 'relationship' => 'mother', 'document_type' => 'dni', 'document_number' => '00000000', 'phone' => '(01) 000 0001', 'is_primary' => true, 'created_by' => $adminId])->save();
+
+        $preference = new PatientPreference;
+        $preference->forceFill(['patient_id' => $ana->id, 'preferred_branch_id' => $central->id, 'contact_channel' => 'phone', 'accepts_reminders' => true, 'accepts_marketing' => true, 'marketing_consent_at' => now()->subMonth(), 'notes' => 'Prefiere turnos de mañana.', 'updated_by' => $adminId])->save();
+    }
+
+    /**
      * Assigns a predefined role (inserted by a migration) by key.
      */
     private function assignRole(User $user, string $roleKey, ?Branch $branch = null, ?User $assignedBy = null): void
@@ -351,5 +424,6 @@ class DemoSeeder extends Seeder
         $this->command->line('Contraseña de las cuentas activas: '.$password);
         $this->command->line('Se muestra solo esta vez y no se guarda en ningún archivo.');
         $this->command->line('Personal: tres fichas ficticias (dos profesionales, una inactiva) y dos especialidades.');
+        $this->command->line('Pacientes: nueve fichas ficticias (dos menores, un par de posibles duplicados y un registro ya fusionado).');
     }
 }

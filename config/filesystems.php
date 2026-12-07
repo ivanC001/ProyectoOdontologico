@@ -39,6 +39,15 @@ return [
             'throw' => true,
         ],
 
+        // Module 07: patient photos (private, never served directly; they go
+        // through PatientPhotoController with authorization).
+        'patients' => [
+            'driver' => 'local',
+            'root' => storage_path('app/patients-private'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

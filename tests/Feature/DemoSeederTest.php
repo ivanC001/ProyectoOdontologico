@@ -9,6 +9,10 @@ use App\Models\DentalRoom;
 use App\Models\Employee;
 use App\Models\Equipment;
 use App\Models\MaintenanceRecord;
+use App\Models\Patient;
+use App\Models\PatientGuardian;
+use App\Models\PatientIdentifier;
+use App\Models\PatientMergeRecord;
 use App\Models\Professional;
 use App\Models\ResourceBlock;
 use App\Models\RoleAssignment;
@@ -82,6 +86,19 @@ test('demo data is fictitious and covers the states the interface shows', functi
         ->and($reception->can('viewAny', DentalRoom::class))->toBeTrue()
         ->and($reception->can('create', DentalRoom::class))->toBeFalse()
         ->and($dentist->can('viewAny', DentalRoom::class))->toBeFalse();
+
+    // Patients (module 07): fictitious documents, phones and e-mails only.
+    expect(Patient::query()->count())->toBe(9)
+        ->and(Patient::query()->whereNotNull('merged_into_id')->count())->toBe(1)
+        ->and(PatientMergeRecord::query()->count())->toBe(1)
+        ->and(Patient::query()->whereNull('merged_into_id')->get()->filter->isMinor()->count())->toBe(2)
+        ->and(PatientGuardian::query()->count())->toBe(1)
+        ->and(PatientIdentifier::query()->pluck('number')->every(fn (string $number) => $number === '00000000' || str_starts_with($number, 'DEMO')))->toBeTrue()
+        ->and(Patient::query()->whereNotNull('phone')->pluck('phone')->every(fn (string $phone) => str_starts_with($phone, '(01) 000')))->toBeTrue()
+        ->and(Patient::query()->whereNotNull('email')->pluck('email')->every(fn (string $email) => str_ends_with($email, '@demo.test')))->toBeTrue()
+        ->and($reception->can('create', Patient::class))->toBeTrue()
+        ->and($dentist->can('viewAny', Patient::class))->toBeTrue()
+        ->and($dentist->can('create', Patient::class))->toBeFalse();
 });
 
 test('the random password is printed once and lets the active accounts sign in', function () {

@@ -190,7 +190,7 @@ test('the user detail page offers only the roles the viewer may grant', function
             ->where('assignableRoles', fn ($roles) => collect($roles)->pluck('key')->doesntContain('owner')
                 && collect($roles)->pluck('key')->contains('general_admin')
                 && collect($roles)->firstWhere('key', 'branch_admin')['hasBranchScopablePermissions'] === true
-                && collect($roles)->firstWhere('key', 'dentist')['hasBranchScopablePermissions'] === false)
+                && collect($roles)->firstWhere('key', 'marketing')['hasBranchScopablePermissions'] === false)
             ->has('assignmentBranches', 1)
             ->where('assignmentBranches.0.id', $branch->id));
 

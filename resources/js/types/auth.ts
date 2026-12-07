@@ -26,6 +26,8 @@ export type Abilities = {
     viewStaff: boolean;
     /** Can see rooms and equipment (permission resources.view or resources.manage). */
     viewResources: boolean;
+    /** Can see the patient registry (permission patients.view or patients.manage). */
+    viewPatients: boolean;
 };
 
 /** Staff account as listed in the users module. */

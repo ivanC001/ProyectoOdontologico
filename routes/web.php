@@ -80,3 +80,6 @@ require __DIR__.'/staff.php';
 
 // Module 06 — rooms, chairs and equipment.
 require __DIR__.'/resources.php';
+
+// Module 07 — patients.
+require __DIR__.'/patients.php';

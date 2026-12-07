@@ -57,6 +57,21 @@ enum AuditEvent: string
     case ResourceBlockCancelled = 'resources.block_cancelled';
     case ResourceMaintenanceRecorded = 'resources.maintenance_recorded';
 
+    // Module 07 — patients. The audit viewer is open to roles without patient
+    // permissions, so values hold codes, ids, document TYPES and the names of
+    // the changed fields only: never names, document numbers or contact data.
+    case PatientCreated = 'patients.created';
+    case PatientUpdated = 'patients.updated';
+    case PatientIdentifierSaved = 'patients.identifier_saved';
+    case PatientIdentifierRemoved = 'patients.identifier_removed';
+    case PatientContactSaved = 'patients.contact_saved';
+    case PatientContactRemoved = 'patients.contact_removed';
+    case PatientGuardianSaved = 'patients.guardian_saved';
+    case PatientGuardianRemoved = 'patients.guardian_removed';
+    case PatientPreferencesUpdated = 'patients.preferences_updated';
+    case PatientPhotoChanged = 'patients.photo_changed';
+    case PatientMerged = 'patients.merged';
+
     public function label(): string
     {
         return match ($this) {
@@ -100,6 +115,17 @@ enum AuditEvent: string
             self::ResourceBlockCreated => 'Bloqueo registrado',
             self::ResourceBlockCancelled => 'Bloqueo cancelado',
             self::ResourceMaintenanceRecorded => 'Mantenimiento registrado',
+            self::PatientCreated => 'Paciente registrado',
+            self::PatientUpdated => 'Paciente actualizado',
+            self::PatientIdentifierSaved => 'Documento de paciente guardado',
+            self::PatientIdentifierRemoved => 'Documento de paciente eliminado',
+            self::PatientContactSaved => 'Contacto de paciente guardado',
+            self::PatientContactRemoved => 'Contacto de paciente eliminado',
+            self::PatientGuardianSaved => 'Representante de paciente guardado',
+            self::PatientGuardianRemoved => 'Representante de paciente eliminado',
+            self::PatientPreferencesUpdated => 'Preferencias de paciente actualizadas',
+            self::PatientPhotoChanged => 'Foto de paciente cambiada',
+            self::PatientMerged => 'Pacientes fusionados',
         };
     }
 

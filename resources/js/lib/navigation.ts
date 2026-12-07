@@ -36,6 +36,7 @@ import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
 import { index as equipmentIndex } from '@/routes/equipment';
+import { index as patientsIndex } from '@/routes/patients';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as roomsIndex } from '@/routes/rooms';
 import { index as staffIndex } from '@/routes/staff';
@@ -102,7 +103,12 @@ export const adminNavigation: NavGroup[] = [
                 href: equipmentIndex(),
                 can: 'viewResources',
             },
-            { title: 'Pacientes', icon: UserRound },
+            {
+                title: 'Pacientes',
+                icon: UserRound,
+                href: patientsIndex(),
+                can: 'viewPatients',
+            },
             { title: 'Agenda', icon: CalendarDays },
             { title: 'Recepción', icon: ConciergeBell },
         ],

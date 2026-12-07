@@ -47,6 +47,14 @@ enum Permission: string
     case ResourcesView = 'resources.view';
     case ResourcesManage = 'resources.manage';
 
+    // Module 07 — patients (identification and contact data, never clinical
+    // data). Patients are shared by every branch: holding "view" or "manage"
+    // in any accessible branch reaches the whole registry, and changes are
+    // made from a branch where the user holds "manage". Merging is global.
+    case PatientsView = 'patients.view';
+    case PatientsManage = 'patients.manage';
+    case PatientsMerge = 'patients.merge';
+
     /**
      * Short Spanish name shown in the role editor.
      */
@@ -72,6 +80,9 @@ enum Permission: string
             self::StaffCommissionsManage => 'Gestionar comisiones',
             self::ResourcesView => 'Ver consultorios y equipos',
             self::ResourcesManage => 'Gestionar consultorios y equipos',
+            self::PatientsView => 'Ver pacientes',
+            self::PatientsManage => 'Registrar y editar pacientes',
+            self::PatientsMerge => 'Fusionar pacientes duplicados',
         };
     }
 
@@ -100,6 +111,9 @@ enum Permission: string
             self::StaffCommissionsManage => 'Registrar y cerrar comisiones. Incluye ver.',
             self::ResourcesView => 'Consultorios, sillones, equipos, bloqueos y mantenimientos de las sucursales accesibles.',
             self::ResourcesManage => 'Crear y editar consultorios, sillones y equipos; registrar bloqueos y mantenimientos. Incluye ver.',
+            self::PatientsView => 'Fichas de los pacientes de toda la clínica: identificación, contacto, representantes y preferencias. No incluye datos clínicos.',
+            self::PatientsManage => 'Registrar pacientes y editar sus datos, documentos, contactos, representantes, foto y preferencias. Incluye ver.',
+            self::PatientsMerge => 'Fusionar un registro duplicado en otro. Solo con asignación global.',
         };
     }
 
@@ -119,6 +133,7 @@ enum Permission: string
             self::StaffDocumentsView, self::StaffDocumentsManage,
             self::StaffCommissionsView, self::StaffCommissionsManage => 'Personal',
             self::ResourcesView, self::ResourcesManage => 'Consultorios y equipos',
+            self::PatientsView, self::PatientsManage, self::PatientsMerge => 'Pacientes',
         };
     }
 
@@ -133,7 +148,8 @@ enum Permission: string
             self::StaffView, self::StaffManage,
             self::StaffDocumentsView, self::StaffDocumentsManage,
             self::StaffCommissionsView, self::StaffCommissionsManage,
-            self::ResourcesView, self::ResourcesManage => true,
+            self::ResourcesView, self::ResourcesManage,
+            self::PatientsView, self::PatientsManage => true,
             default => false,
         };
     }

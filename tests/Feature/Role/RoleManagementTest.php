@@ -133,20 +133,20 @@ test('a permission held only for one branch cannot be granted', function () {
 test('updating a role audits the permission diff; predefined roles keep their name', function () {
     $owner = userWithRole('owner');
     // A predefined role that still has no permissions.
-    $dentist = Role::query()->where('key', 'dentist')->firstOrFail();
+    $marketing = Role::query()->where('key', 'marketing')->firstOrFail();
 
     $this->actingAs($owner)
-        ->put(route('roles.update', $dentist), [
+        ->put(route('roles.update', $marketing), [
             'name' => 'Otro nombre',
             'description' => 'Otra descripción',
             'permissions' => ['users.view'],
         ])
         ->assertSessionHasNoErrors();
 
-    $dentist->refresh();
+    $marketing->refresh();
 
-    expect($dentist->name)->toBe('Odontólogo')
-        ->and(collect($dentist->permissionList())->map->value->all())->toBe(['users.view']);
+    expect($marketing->name)->toBe('Marketing')
+        ->and(collect($marketing->permissionList())->map->value->all())->toBe(['users.view']);
 
     $log = AuditLog::query()->where('event', AuditEvent::RoleUpdated)->firstOrFail();
 

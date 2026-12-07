@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Clinic;
 use App\Models\DentalRoom;
 use App\Models\Employee;
+use App\Models\Patient;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\BranchAccess;
@@ -67,6 +68,7 @@ class HandleInertiaRequests extends Middleware
                     'viewAudit' => $user?->can('viewAny', AuditLog::class) ?? false,
                     'viewStaff' => $user?->can('viewAny', Employee::class) ?? false,
                     'viewResources' => $user?->can('viewAny', DentalRoom::class) ?? false,
+                    'viewPatients' => $user?->can('viewAny', Patient::class) ?? false,
                 ],
             ],
             // Branch selector of the header (only for authenticated users).

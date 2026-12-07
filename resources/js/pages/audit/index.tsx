@@ -52,6 +52,7 @@ const SUBJECT_LABELS: Record<string, string> = {
     dental_room: 'Consultorio',
     dental_chair: 'Sillón',
     equipment: 'Equipo',
+    patient: 'Paciente',
 };
 
 /** Readable value of an audited attribute. */
