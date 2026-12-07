@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -45,6 +46,20 @@ class BranchAccess
     public function canAccess(User $user, Branch $branch): bool
     {
         return $this->accessibleBranches($user)->contains('id', $branch->id);
+    }
+
+    /**
+     * Accessible branches where the user holds at least one of the given
+     * permissions (globally or through a branch assignment).
+     *
+     * @return Collection<int, Branch>
+     */
+    public function accessibleBranchesWith(User $user, Permission ...$permissions): Collection
+    {
+        return $this->accessibleBranches($user)
+            ->filter(fn (Branch $branch): bool => collect($permissions)
+                ->contains(fn (Permission $permission): bool => $user->hasPermission($permission, $branch)))
+            ->values();
     }
 
     /**

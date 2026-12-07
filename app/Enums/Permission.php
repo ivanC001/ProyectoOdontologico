@@ -42,6 +42,11 @@ enum Permission: string
     case StaffCommissionsView = 'staff.commissions_view';
     case StaffCommissionsManage = 'staff.commissions_manage';
 
+    // Module 06 — rooms, chairs and equipment. "manage" includes "view"; both
+    // can be granted for a single branch.
+    case ResourcesView = 'resources.view';
+    case ResourcesManage = 'resources.manage';
+
     /**
      * Short Spanish name shown in the role editor.
      */
@@ -65,6 +70,8 @@ enum Permission: string
             self::StaffDocumentsManage => 'Gestionar documentos del personal',
             self::StaffCommissionsView => 'Ver comisiones',
             self::StaffCommissionsManage => 'Gestionar comisiones',
+            self::ResourcesView => 'Ver consultorios y equipos',
+            self::ResourcesManage => 'Gestionar consultorios y equipos',
         };
     }
 
@@ -91,6 +98,8 @@ enum Permission: string
             self::StaffDocumentsManage => 'Cargar y archivar documentos del personal. Incluye ver.',
             self::StaffCommissionsView => 'Consultar los porcentajes de comisión vigentes.',
             self::StaffCommissionsManage => 'Registrar y cerrar comisiones. Incluye ver.',
+            self::ResourcesView => 'Consultorios, sillones, equipos, bloqueos y mantenimientos de las sucursales accesibles.',
+            self::ResourcesManage => 'Crear y editar consultorios, sillones y equipos; registrar bloqueos y mantenimientos. Incluye ver.',
         };
     }
 
@@ -109,6 +118,7 @@ enum Permission: string
             self::StaffView, self::StaffManage,
             self::StaffDocumentsView, self::StaffDocumentsManage,
             self::StaffCommissionsView, self::StaffCommissionsManage => 'Personal',
+            self::ResourcesView, self::ResourcesManage => 'Consultorios y equipos',
         };
     }
 
@@ -122,7 +132,8 @@ enum Permission: string
             self::BranchesUpdate,
             self::StaffView, self::StaffManage,
             self::StaffDocumentsView, self::StaffDocumentsManage,
-            self::StaffCommissionsView, self::StaffCommissionsManage => true,
+            self::StaffCommissionsView, self::StaffCommissionsManage,
+            self::ResourcesView, self::ResourcesManage => true,
             default => false,
         };
     }

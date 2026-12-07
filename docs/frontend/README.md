@@ -53,14 +53,14 @@ Al terminar, el seeder imprime **una vez** la contraseña aleatoria de las cuent
 
 Definidas en `app/Http/Middleware/HandleInertiaRequests.php` y tipadas en `resources/js/types/global.d.ts`:
 
-| Prop            | Tipo                    | Contenido                                                                                                                                                 |
-| --------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`          | `string`                | Nombre comercial de la clínica o `APP_NAME`.                                                                                                              |
-| `clinic`        | `ClinicSummary`         | `configured` y `logoUrl`.                                                                                                                                 |
-| `auth`          | `Auth`                  | `user` (id, name, email, email_verified_at; `null` para invitados) y `can` (`manageClinic`, `manageBranches`, `manageUsers`, `manageRoles`, `viewAudit`). |
-| `branchContext` | `BranchContext \| null` | Sucursal activa y sucursales accesibles. `null` para invitados.                                                                                           |
-| `regional`      | `Regional`              | `locale`, `timezone`, `currency` y `currencySymbol`. Úsala siempre a través de `useRegionalFormat()`.                                                     |
-| `sidebarOpen`   | `boolean`               | Estado inicial del sidebar.                                                                                                                               |
+| Prop            | Tipo                    | Contenido                                                                                                                                                                               |
+| --------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | `string`                | Nombre comercial de la clínica o `APP_NAME`.                                                                                                                                            |
+| `clinic`        | `ClinicSummary`         | `configured` y `logoUrl`.                                                                                                                                                               |
+| `auth`          | `Auth`                  | `user` (id, name, email, email_verified_at; `null` para invitados) y `can` (`manageClinic`, `manageBranches`, `manageUsers`, `manageRoles`, `viewAudit`, `viewStaff`, `viewResources`). |
+| `branchContext` | `BranchContext \| null` | Sucursal activa y sucursales accesibles. `null` para invitados.                                                                                                                         |
+| `regional`      | `Regional`              | `locale`, `timezone`, `currency` y `currencySymbol`. Úsala siempre a través de `useRegionalFormat()`.                                                                                   |
+| `sidebarOpen`   | `boolean`               | Estado inicial del sidebar.                                                                                                                                                             |
 
 Además, `flash.toast` (`{ type, message }`) para los avisos. El layout los muestra solo.
 
@@ -114,6 +114,29 @@ Backend y vistas de Codex, adaptados por Claude Code a los permisos y la auditor
 | Especialidades             | `staff.specialties.store`, `staff.specialties.update` → `Staff/SaveSpecialtyRequest` | name, is_active.                                                                                                                                        |
 
 Las escrituras usan la sucursal activa de la sesión (`branchContext.current`), nunca un `branch_id` elegido por el cliente.
+
+### Consultorios y equipos (módulo 06)
+
+Backend y vistas de Claude Code, por pedido del usuario (excepción puntual al ADR 0008). El contrato está en `resources/js/types/resources.ts`. `auth.can.viewResources` (`resources.view` o `resources.manage` en alguna sucursal accesible) muestra Consultorios y Equipos en el menú.
+
+| Página (`pages/…`) | Ruta (nombre)                         | Props                                                                                                                                                                                                         | Permiso                                                                           |
+| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `rooms/index`      | `rooms.index`                         | `rooms: RoomListItem[]`, `branches` (donde puede ver), `filters` (`branch_id`, `status`: all, active o inactive) y `canCreate` (en la sucursal filtrada).                                                     | `auth.can.viewResources` (403 si no; `branch_id` sin permiso → error `branch_id`) |
+| `rooms/form`       | `rooms.create` y `rooms.show`         | `room: RoomDetail \| null`, `branches` y `defaultBranchId` (solo al crear), `chairs`, `blocks`, `maintenance`, `equipment` (fijos en el consultorio), `blockKinds`, `maintenanceKinds` y `canUpdate`.         | Ver: `resources.view` en su sucursal. Editar: `resources.manage` en su sucursal   |
+| `equipment/index`  | `equipment.index`                     | `equipment: EquipmentListItem[]`, `branches`, `filters` y `canCreate`.                                                                                                                                        | `auth.can.viewResources`                                                          |
+| `equipment/form`   | `equipment.create` y `equipment.show` | `equipment: EquipmentDetail \| null`, `branches`, `defaultBranchId`, `rooms: RoomOption[]` (activos; filtrar por sucursal), `kinds`, `blocks`, `maintenance`, `blockKinds`, `maintenanceKinds` y `canUpdate`. | Igual que los consultorios                                                        |
+
+| Operación        | Ruta → Form Request                                                                                            | Datos                                                                                                                                                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Consultorio      | `rooms.store`, `rooms.update` → `Resources/SaveDentalRoomRequest`                                              | branch_id (solo al crear), code (mayúsculas, números y guiones), name, description.                                                                                                                                                  |
+| Sillón           | `rooms.chairs.store`, `rooms.chairs.update` (`{room}`, `{chair}`) → `Resources/SaveDentalChairRequest`         | code (único en el consultorio), name, notes.                                                                                                                                                                                         |
+| Equipo           | `equipment.store`, `equipment.update` → `Resources/SaveEquipmentRequest`                                       | branch_id (solo al crear), code, name, kind, serial_number, is_reservable (casilla), notes, dental_room_id (vacío = portátil; de la misma sucursal).                                                                                 |
+| Estado           | `rooms.status.update`, `rooms.chairs.status.update`, `equipment.status.update` → `UpdateResourceStatusRequest` | is_active. No hay borrado.                                                                                                                                                                                                           |
+| Bloqueo          | `rooms.blocks.store`, `equipment.blocks.store` → `Resources/StoreResourceBlockRequest`                         | dental_chair_id (solo en consultorios; vacío = todo el consultorio), kind, starts_at_local, ends_at_local (`YYYY-MM-DDTHH:mm`, hora de Lima; fin no incluido), reason. Error `starts_at_local` si se cruza con otro bloqueo vigente. |
+| Cancelar bloqueo | `resource-blocks.cancel` → `Resources/CancelResourceBlockRequest`                                              | PATCH sin datos; error `block` si ya estaba cancelado. Usar `ConfirmDialog`.                                                                                                                                                         |
+| Mantenimiento    | `rooms.maintenance.store`, `equipment.maintenance.store` → `Resources/RecordMaintenanceRequest`                | dental_chair_id (obligatorio en consultorios), kind, performed_on (hoy o antes), description, provider, cost (decimal con 2 cifras), next_due_on. Sin edición.                                                                       |
+
+Los instantes (`starts_at`, `ends_at`, `cancelled_at`) llegan en UTC: mostrarlos con `format.dateTime`. Las fechas civiles (`performed_on`, `next_due_on`) con `format.civilDate`, y `cost` (texto decimal) con `format.currency`.
 
 ### Cuenta y acceso
 

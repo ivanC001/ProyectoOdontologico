@@ -24,6 +24,8 @@ export type Abilities = {
     viewAudit: boolean;
     /** Can see the staff directory (permission staff.view or staff.manage). */
     viewStaff: boolean;
+    /** Can see rooms and equipment (permission resources.view or resources.manage). */
+    viewResources: boolean;
 };
 
 /** Staff account as listed in the users module. */

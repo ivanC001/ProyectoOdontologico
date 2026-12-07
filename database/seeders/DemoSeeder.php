@@ -5,13 +5,19 @@ namespace Database\Seeders;
 use App\Models\Branch;
 use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Models\DentalChair;
+use App\Models\DentalRoom;
 use App\Models\Employee;
+use App\Models\Equipment;
+use App\Models\MaintenanceRecord;
 use App\Models\Professional;
+use App\Models\ResourceBlock;
 use App\Models\Role;
 use App\Models\RoleAssignment;
 use App\Models\Specialty;
 use App\Models\User;
 use App\Rules\Ruc;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -21,7 +27,7 @@ use RuntimeException;
 
 /**
  * Fictitious data to preview and develop the interface (clinic, branches,
- * schedules and staff accounts). Development only: it refuses to run outside
+ * schedules, staff accounts, rooms and equipment). Development only: it refuses to run outside
  * the local and testing environments and on a database that already has a
  * clinic, branches or demo accounts.
  *
@@ -54,6 +60,7 @@ class DemoSeeder extends Seeder
             [$central, $miraflores, $norte] = $this->createBranches();
             $accounts = $this->createUsers($password, $central, $miraflores, $norte);
             $this->createStaff($central, $miraflores);
+            $this->createResources($central, $miraflores);
 
             return $accounts;
         });
@@ -212,6 +219,85 @@ class DemoSeeder extends Seeder
                     $professional->schedules()->create(['branch_id' => $branch->id, 'weekday' => 1 + $weekdayOffset, 'opens_at' => '09:00', 'closes_at' => '13:00']);
                 }
             }
+        }
+    }
+
+    /**
+     * Rooms, chairs and equipment (module 06): active and inactive rooms and
+     * chairs, fixed and portable equipment, two upcoming blocks and a few
+     * maintenance records. Codes, serial numbers and providers are fictitious.
+     */
+    private function createResources(Branch $central, Branch $miraflores): void
+    {
+        $adminId = User::query()->where('email', 'admin@'.self::EMAIL_DOMAIN)->value('id');
+        $timezone = (string) config('regional.display_timezone');
+        $today = CarbonImmutable::now($timezone)->startOfDay();
+
+        $rooms = [];
+        foreach ([
+            [$central, 'C1', 'Consultorio 1', 'Primer piso', true, [['S1', 'Sillón principal', true], ['S2', 'Sillón ventana', true], ['S3', 'Sillón de respaldo', false]]],
+            [$central, 'C2', 'Consultorio 2', 'Primer piso', true, [['S1', 'Sillón principal', true]]],
+            [$central, 'C3', 'Sala de cirugía', 'En remodelación', false, [['S1', 'Sillón quirúrgico', true]]],
+            [$miraflores, 'C1', 'Consultorio 1', null, true, [['S1', 'Sillón principal', true], ['S2', 'Sillón secundario', true]]],
+        ] as [$branch, $code, $name, $description, $active, $chairs]) {
+            $room = new DentalRoom;
+            $room->forceFill(['branch_id' => $branch->id, 'code' => $code, 'name' => $name, 'description' => $description, 'is_active' => $active, 'created_by' => $adminId])->save();
+            $rooms[$branch->code.'-'.$code] = $room;
+
+            foreach ($chairs as [$chairCode, $chairName, $chairActive]) {
+                $chair = new DentalChair;
+                $chair->forceFill(['dental_room_id' => $room->id, 'code' => $chairCode, 'name' => $chairName, 'is_active' => $chairActive, 'created_by' => $adminId])->save();
+            }
+        }
+
+        $equipment = [];
+        foreach ([
+            [$central, 'RX-01', 'Rayos X intraoral', 'imaging', 'DEMO-SN-0001', true, $rooms['CEN-C1']->id],
+            [$central, 'AUT-01', 'Autoclave', 'sterilization', 'DEMO-SN-0002', false, null],
+            [$central, 'CAM-01', 'Cámara intraoral', 'diagnostic', null, true, null],
+            [$miraflores, 'AUT-01', 'Autoclave', 'sterilization', 'DEMO-SN-0003', false, null],
+        ] as [$branch, $code, $name, $kind, $serial, $reservable, $roomId]) {
+            $item = new Equipment;
+            $item->forceFill(['branch_id' => $branch->id, 'dental_room_id' => $roomId, 'code' => $code, 'name' => $name, 'kind' => $kind, 'serial_number' => $serial, 'is_reservable' => $reservable, 'is_active' => true, 'created_by' => $adminId])->save();
+            $equipment[$branch->code.'-'.$code] = $item;
+        }
+
+        // Upcoming blocks inside Central's afternoon schedule (15–20).
+        $tomorrow = $today->addDay();
+        $chairS2 = $rooms['CEN-C1']->chairs()->where('code', 'S2')->firstOrFail();
+        foreach ([
+            ['dental_room_id', $rooms['CEN-C2']->id, 'cleaning', $tomorrow->setTime(15, 0), $tomorrow->setTime(16, 0), 'Limpieza profunda programada'],
+            ['dental_chair_id', $chairS2->id, 'repair', $tomorrow->setTime(15, 0), $tomorrow->addDay()->setTime(20, 0), 'Cambio de tapiz'],
+        ] as [$column, $id, $kind, $start, $end, $reason]) {
+            ResourceBlock::query()->forceCreate([
+                'branch_id' => $central->id,
+                $column => $id,
+                'kind' => $kind,
+                'starts_at' => $start->utc(),
+                'ends_at' => $end->utc(),
+                'reason' => $reason,
+                'created_by' => $adminId,
+            ]);
+        }
+
+        $chairS1 = $rooms['CEN-C1']->chairs()->where('code', 'S1')->firstOrFail();
+        foreach ([
+            ['dental_chair_id', $chairS1->id, 'preventive', 30, 'Lubricación y revisión general', 'Servicio Técnico Demo', '120.00', 150],
+            ['equipment_id', $equipment['CEN-RX-01']->id, 'corrective', 10, 'Cambio de sensor', 'Servicio Técnico Demo', '350.00', 180],
+            ['equipment_id', $equipment['CEN-AUT-01']->id, 'preventive', 5, 'Prueba de esterilización', null, null, 30],
+        ] as [$column, $id, $kind, $daysAgo, $description, $provider, $cost, $dueInDays]) {
+            $record = new MaintenanceRecord;
+            $record->forceFill([
+                'branch_id' => $central->id,
+                $column => $id,
+                'kind' => $kind,
+                'performed_on' => $today->subDays($daysAgo)->toDateString(),
+                'description' => $description,
+                'provider' => $provider,
+                'cost' => $cost,
+                'next_due_on' => $today->subDays($daysAgo)->addDays($dueInDays)->toDateString(),
+                'created_by' => $adminId,
+            ])->save();
         }
     }
 

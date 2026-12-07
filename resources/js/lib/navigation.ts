@@ -29,12 +29,15 @@ import {
     Users,
     Wallet,
     Warehouse,
+    Wrench,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as auditIndex } from '@/routes/audit';
 import { index as branchesIndex } from '@/routes/branches';
 import { edit as editClinic } from '@/routes/clinic';
+import { index as equipmentIndex } from '@/routes/equipment';
 import { index as rolesIndex } from '@/routes/roles';
+import { index as roomsIndex } from '@/routes/rooms';
 import { index as staffIndex } from '@/routes/staff';
 import { index as usersIndex } from '@/routes/users';
 import type { NavGroup } from '@/types';
@@ -87,7 +90,18 @@ export const adminNavigation: NavGroup[] = [
                 href: staffIndex({ query: { kind: 'professional' } }),
                 can: 'viewStaff',
             },
-            { title: 'Consultorios', icon: DoorOpen },
+            {
+                title: 'Consultorios',
+                icon: DoorOpen,
+                href: roomsIndex(),
+                can: 'viewResources',
+            },
+            {
+                title: 'Equipos',
+                icon: Wrench,
+                href: equipmentIndex(),
+                can: 'viewResources',
+            },
             { title: 'Pacientes', icon: UserRound },
             { title: 'Agenda', icon: CalendarDays },
             { title: 'Recepción', icon: ConciergeBell },

@@ -57,6 +57,10 @@ Alternativa con una instalación existente: `.\database\postgres\setup-local.ps1
 
 **Módulo 05:** `employees` (documento único por tipo y número, cuenta opcional y única, fechas civiles `DATE`, `CHECK` de tipo de documento y de fechas), `branch_employee`, `professionals` (COP único como texto), `specialties` (nombre único sin distinguir mayúsculas) y `professional_specialty`, `professional_schedules` (`TIME`, `CHECK` de día y rango), `employee_absences` (`timestamptz`, `CHECK` de rango y tipo, cancelación sin borrado), `employee_documents` (ruta privada, archivo sin borrado) y `professional_commissions` (`NUMERIC(5,2)` entre 0 y 100, vigencia con `DATE`). Claves foráneas con `RESTRICT`. Una migración de datos concede los permisos `staff.*` a los roles predeterminados. Ver `docs/modules/05-staff.md`.
 
+**Módulo 06:** extensión `btree_gist`; `dental_rooms` (código único por sucursal con `CHECK` de formato, nombre único por sucursal sin distinguir mayúsculas), `dental_chairs` (código único por consultorio), `equipment` (código único por sucursal, consultorio opcional, `CHECK` de tipo), `resource_blocks` (`timestamptz`, tres claves foráneas explícitas con `CHECK num_nonnulls(...) = 1`, `CHECK` de rango y tipo, cancelación sin borrado y una restricción `EXCLUDE USING gist` por recurso que impide dos bloqueos activos solapados en `[inicio, fin)`) y `maintenance_records` (`DATE`, costo `NUMERIC(12,2)` no negativo, próxima fecha posterior o igual, sin edición). Claves foráneas con `RESTRICT`. Una migración de datos concede `resources.*` a los roles predeterminados. Ver `docs/modules/06-resources.md` y ADR 0012.
+
+`btree_gist` es una extensión de confianza (PostgreSQL 13+): la migración la crea si el rol de la aplicación tiene `CREATE` sobre la base. Si en producción no lo tiene, un administrador de la base debe ejecutar `CREATE EXTENSION btree_gist;` antes de migrar.
+
 ## Convenciones
 
 - Tablas en plural y `snake_case`; columnas en inglés.

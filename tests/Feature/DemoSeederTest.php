@@ -4,8 +4,13 @@ use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\BusinessHour;
 use App\Models\Clinic;
+use App\Models\DentalChair;
+use App\Models\DentalRoom;
 use App\Models\Employee;
+use App\Models\Equipment;
+use App\Models\MaintenanceRecord;
 use App\Models\Professional;
+use App\Models\ResourceBlock;
 use App\Models\RoleAssignment;
 use App\Models\User;
 use App\Rules\Ruc;
@@ -63,6 +68,20 @@ test('demo data is fictitious and covers the states the interface shows', functi
         ->and(Employee::query()->where('is_active', false)->count())->toBe(1)
         ->and($admin->can('viewAny', Employee::class))->toBeTrue()
         ->and($dentist->can('viewAny', Employee::class))->toBeFalse();
+
+    // Rooms, chairs and equipment (module 06).
+    expect(DentalRoom::query()->count())->toBe(4)
+        ->and(DentalRoom::query()->where('is_active', false)->count())->toBe(1)
+        ->and(DentalChair::query()->count())->toBe(7)
+        ->and(DentalChair::query()->where('is_active', false)->count())->toBe(1)
+        ->and(Equipment::query()->count())->toBe(4)
+        ->and(Equipment::query()->whereNotNull('dental_room_id')->count())->toBe(1)
+        ->and(ResourceBlock::query()->whereNull('cancelled_at')->where('ends_at', '>', now())->count())->toBe(2)
+        ->and(MaintenanceRecord::query()->count())->toBe(3)
+        ->and(MaintenanceRecord::query()->where('performed_on', '>', now('America/Lima')->toDateString())->exists())->toBeFalse()
+        ->and($reception->can('viewAny', DentalRoom::class))->toBeTrue()
+        ->and($reception->can('create', DentalRoom::class))->toBeFalse()
+        ->and($dentist->can('viewAny', DentalRoom::class))->toBeFalse();
 });
 
 test('the random password is printed once and lets the active accounts sign in', function () {

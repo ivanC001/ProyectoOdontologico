@@ -8,7 +8,10 @@ use App\Http\Requests\Audit\IndexAuditLogRequest;
 use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\DentalChair;
+use App\Models\DentalRoom;
 use App\Models\Employee;
+use App\Models\Equipment;
 use App\Models\Role;
 use App\Models\Specialty;
 use App\Models\User;
@@ -68,7 +71,8 @@ class AuditLogController extends Controller
     {
         return match (true) {
             $subject instanceof User, $subject instanceof Branch, $subject instanceof Role,
-            $subject instanceof Employee, $subject instanceof Specialty => $subject->name,
+            $subject instanceof Employee, $subject instanceof Specialty,
+            $subject instanceof DentalRoom, $subject instanceof DentalChair, $subject instanceof Equipment => $subject->name,
             $subject instanceof Clinic => $subject->trade_name,
             default => null,
         };

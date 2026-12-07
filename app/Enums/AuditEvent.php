@@ -43,6 +43,20 @@ enum AuditEvent: string
     case StaffCommissionSet = 'staff.commission_set';
     case StaffCommissionEnded = 'staff.commission_ended';
 
+    // Module 06 — rooms, chairs and equipment.
+    case ResourceRoomCreated = 'resources.room_created';
+    case ResourceRoomUpdated = 'resources.room_updated';
+    case ResourceRoomStatusChanged = 'resources.room_status_changed';
+    case ResourceChairCreated = 'resources.chair_created';
+    case ResourceChairUpdated = 'resources.chair_updated';
+    case ResourceChairStatusChanged = 'resources.chair_status_changed';
+    case ResourceEquipmentCreated = 'resources.equipment_created';
+    case ResourceEquipmentUpdated = 'resources.equipment_updated';
+    case ResourceEquipmentStatusChanged = 'resources.equipment_status_changed';
+    case ResourceBlockCreated = 'resources.block_created';
+    case ResourceBlockCancelled = 'resources.block_cancelled';
+    case ResourceMaintenanceRecorded = 'resources.maintenance_recorded';
+
     public function label(): string
     {
         return match ($this) {
@@ -74,6 +88,18 @@ enum AuditEvent: string
             self::StaffDocumentArchived => 'Documento del personal archivado',
             self::StaffCommissionSet => 'Comisión registrada',
             self::StaffCommissionEnded => 'Comisión cerrada',
+            self::ResourceRoomCreated => 'Consultorio creado',
+            self::ResourceRoomUpdated => 'Consultorio actualizado',
+            self::ResourceRoomStatusChanged => 'Estado de consultorio cambiado',
+            self::ResourceChairCreated => 'Sillón creado',
+            self::ResourceChairUpdated => 'Sillón actualizado',
+            self::ResourceChairStatusChanged => 'Estado de sillón cambiado',
+            self::ResourceEquipmentCreated => 'Equipo creado',
+            self::ResourceEquipmentUpdated => 'Equipo actualizado',
+            self::ResourceEquipmentStatusChanged => 'Estado de equipo cambiado',
+            self::ResourceBlockCreated => 'Bloqueo registrado',
+            self::ResourceBlockCancelled => 'Bloqueo cancelado',
+            self::ResourceMaintenanceRecorded => 'Mantenimiento registrado',
         };
     }
 

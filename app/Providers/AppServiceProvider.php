@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\DentalChair;
+use App\Models\DentalRoom;
 use App\Models\Employee;
+use App\Models\Equipment;
 use App\Models\Role;
 use App\Models\Specialty;
 use App\Models\User;
@@ -69,7 +72,10 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'branch' => Branch::class,
             'clinic' => Clinic::class,
+            'dental_chair' => DentalChair::class,
+            'dental_room' => DentalRoom::class,
             'employee' => Employee::class,
+            'equipment' => Equipment::class,
             'role' => Role::class,
             'specialty' => Specialty::class,
             'user' => User::class,

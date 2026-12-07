@@ -77,3 +77,6 @@ require __DIR__.'/settings.php';
 
 // Module 05 — staff and dentists.
 require __DIR__.'/staff.php';
+
+// Module 06 — rooms, chairs and equipment.
+require __DIR__.'/resources.php';
